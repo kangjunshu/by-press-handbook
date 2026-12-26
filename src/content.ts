@@ -6,7 +6,9 @@ import { chapter as chapter5 } from "./content/chapters/05-editing";
 import { chapter as chapter6 } from "./content/chapters/06-archive";
 import { chapter as chapter7 } from "./content/chapters/07-delivery";
 import { chapter as chapter8 } from "./content/chapters/08-assessment";
+
 export type { Chapter, Section } from "./content/types";
+
 export const chapters = [
   chapter1,
   chapter2,
@@ -18,440 +20,512 @@ export const chapters = [
   chapter8,
 ];
 
-export const workflow = [
-  [
-    "接到任务",
-    "负责人",
-    "确认主题、时间地点、主办单位、出席人员、平台、时长与截止时间。",
-    "只接到一句“拍个视频”就出发。",
-    "形成可确认的任务单。",
-  ],
-  [
-    "明确需求",
-    "负责人 / 剪辑",
-    "确认横竖屏、叙事重点、审核人及发布权限。",
-    "拍完才发现需要竖屏。",
-    "需求与交付规格得到确认。",
-  ],
-  [
-    "前期准备",
-    "拍摄成员",
-    "查看流程与场地，分配机位，试录灯光和收音，检查电池存储。",
-    "关键动作无人负责。",
-    "镜头清单、设备与备选方案就绪。",
-  ],
-  [
-    "活动拍摄",
-    "拍摄成员",
-    "保完整关键动作，记录全景、人物、细节和真实反应。",
-    "只追求素材数量，漏掉揭牌。",
-    "关键环节有效覆盖且不干扰现场。",
-  ],
-  [
-    "素材汇总",
-    "素材管理员",
-    "保留原始目录，按机位汇总，核对文件数与播放。",
-    "上传未完成就清空卡。",
-    "至少有可用备份及交接清单。",
-  ],
-  [
-    "素材筛选",
-    "剪辑 / 负责人",
-    "六维判断、标注 A/B/C/X，核实人物与语意。",
-    "清晰就用，忽视身份与权限。",
-    "精选与限制素材均有依据。",
-  ],
-  [
-    "剪辑制作",
-    "剪辑成员",
-    "粗剪结构、精剪节奏，处理声音字幕与色彩。",
-    "灰片直出，音乐掩盖发言。",
-    "可完整观看且事实准确的交审版。",
-  ],
-  [
-    "审核修改",
-    "审核 / 剪辑",
-    "按时间码反馈，逐项改动并记录版本。",
-    "口头通过后继续覆盖文件。",
-    "明确版本通过正式审核。",
-  ],
-  [
-    "成片归档",
-    "负责人 / 管理员",
-    "保存成片、工程、素材、封面文案及批准记录。",
-    "只有一个发布链接。",
-    "接手者能找到文件并打开工程。",
-  ],
-];
-export const shootChecks = [
-  "已确认活动主题、时间、地点与主办单位",
-  "已核实出席人员和姓名职务来源",
-  "已确认发布平台、时长和交付期限",
-  "已分配关键环节与主辅机位",
-  "已检查电池、存储、镜头与收音",
-  "已试录检查频闪、曝光、白平衡与对焦",
-  "已确认现场权限和限制区域",
-  "已安排素材汇总与备份负责人",
-];
-export const deliveryChecks = [
-  "活动名称、时间地点与新闻事实准确",
-  "人物姓名职务及字幕逐字核实",
-  "叙事、反应镜头与实际过程一致",
-  "无黑帧、严重抖动、失焦与异常频闪",
-  "同期声清楚，音量与声画同步正常",
-  "Log 已正确还原，多机位色彩一致",
-  "画幅、分辨率、帧率与编码符合交付要求",
-  "字幕安全区域及手机观看已检查",
-  "素材授权、隐私、保密与音乐版权已核对",
-  "学校审核流程、发布权限和批准版本已确认",
-  "成片已完整播放并核对文件",
-  "工程、原始素材、文案与审核记录已归档",
-];
-export const practiceChecks = [
-  "已复述任务与交付时间",
-  "已制定参数和例外说明",
-  "已分配关键镜头及备用机位",
-  "已选定符合事实的重要画面",
-  "已完成十二个素材判断",
-  "已规划背景—行动—结果结构",
-  "已完成命名与文件整理",
-  "已选择导出规格并说明理由",
-  "已完成三线审核并提交批准流程",
-];
-export type Case = {
+// === 第 1 章：出活任务单预设 ===
+export type EventPreset = {
+  id: string;
+  label: string;
   title: string;
-  scene: string;
-  quality: string;
-  person: string;
-  value: string;
-  issue: string;
-  grade: string;
-  reason: string;
-  risk: string;
-  action: string;
-  visual: string;
+  place: string;
+  format: "横屏 16:9（公众号 / B站 / 大屏）" | "竖屏 9:16（抖音 / 视频号）" | "横竖都要（先保横屏）";
+  duration: string;
+  moments: string;
 };
-export const cases: Case[] = [
+
+export const eventPresets: EventPreset[] = [
   {
-    title: "完整的揭牌瞬间",
-    scene: "艺术展开幕，主机位连续拍摄。",
-    quality: "清晰稳定，曝光正常。",
-    person: "嘉宾自然完成揭牌，身份已核实。",
-    value: "直接呈现关键仪式。",
-    issue: "无已知限制，授权已确认。",
-    grade: "A",
-    reason: "关键动作完整，信息准确，技术及权限满足要求。",
-    risk: "剪短后可能丢失动作起止。",
-    action: "保留前后余量，作为叙事主镜头。",
-    visual: "reveal",
+    id: "opening",
+    label: "开幕 / 揭牌",
+    title: "校园艺术展开幕式",
+    place: "展厅大厅",
+    format: "横屏 16:9（公众号 / B站 / 大屏）",
+    duration: "90 秒",
+    moments: "开场致辞、揭牌瞬间、领导观展、观众交流",
   },
   {
-    title: "轻微抖动的观众镜头",
-    scene: "同一场开幕活动的观众聆听。",
-    quality: "短暂轻微抖动，主体清楚。",
-    person: "状态自然，使用范围已确认。",
-    value: "补充现场氛围。",
-    issue: "不是关键事实镜头。",
-    grade: "B",
-    reason: "真实合规，有补充价值但有轻微技术瑕疵。",
-    risk: "过度稳定导致画面变形。",
-    action: "选稳定区间或适度稳定后使用。",
-    visual: "audience",
+    id: "lecture",
+    label: "会议 / 讲座",
+    title: "专题讲座记录",
+    place: "学术报告厅",
+    format: "横屏 16:9（公众号 / B站 / 大屏）",
+    duration: "60–90 秒",
+    moments: "开场引入、主讲人核心金句、现场提问、合影",
   },
   {
-    title: "持续失焦的发言",
-    scene: "会议发言，有另一机位完整记录。",
-    quality: "面部持续失焦。",
-    person: "身份核实，发言正常。",
-    value: "内容重要但可由清晰机位替代。",
-    issue: "主体辨识困难。",
-    grade: "C",
-    reason: "严重技术问题且有同一真实过程的替代素材。",
-    risk: "锐化不能修复失去的细节。",
-    action: "改用清晰机位，保留原件作为记录。",
-    visual: "blur",
+    id: "stage",
+    label: "文艺演出",
+    title: "迎新晚会集锦",
+    place: "大礼堂",
+    format: "横竖都要（先保横屏）",
+    duration: "2 分钟",
+    moments: "开场节目、高潮群舞、台下欢呼、谢幕合影",
   },
   {
-    title: "屏幕出现内部名单",
-    scene: "会前调试投影。",
-    quality: "画面清楚，姓名电话可读。",
-    person: "无人正面出镜。",
-    value: "仅作为环境过渡。",
-    issue: "含未经许可公开的内部个人信息。",
-    grade: "X",
-    reason: "敏感信息公开风险优先于画面质量。",
-    risk: "泄露个人信息。",
-    action: "隔离报告；经负责人确认处理后再评估替代镜头。",
-    visual: "screen",
-  },
-  {
-    title: "眨眼瞬间被停格",
-    scene: "嘉宾致辞，同机位有自然连续画面。",
-    quality: "清晰稳定。",
-    person: "截取时明显闭眼。",
-    value: "人物介绍。",
-    issue: "停格不恰当地代表人物状态。",
-    grade: "C",
-    reason: "有真实自然替代镜头，不宜用偶然瞬间代表人物。",
-    risk: "造成不准确印象。",
-    action: "选择同一情境中自然画面，不伪造表情。",
-    visual: "speaker",
-  },
-  {
-    title: "人物字幕张冠李戴",
-    scene: "两位嘉宾先后发言。",
-    quality: "画面与声音清楚。",
-    person: "画面为甲，字幕写乙的姓名职务。",
-    value: "重要发言。",
-    issue: "身份对应错误。",
-    grade: "X",
-    reason: "当前版本信息不真实，不能发布。",
-    risk: "误传身份与观点。",
-    action: "核实名单与时间码，纠正并复核后重新评级。",
-    visual: "caption",
-  },
-  {
-    title: "会前握手移到签约后",
-    scene: "素材来自同一天的会前问候。",
-    quality: "稳定清晰。",
-    person: "自然握手，身份准确。",
-    value: "被剪成签约成功后的庆祝。",
-    issue: "真实动作被赋予不存在的因果。",
-    grade: "X",
-    reason: "上下文改变造成虚假行为意义。",
-    risk: "观众误解协议形成过程。",
-    action: "恢复真实上下文，改用实际发生的签约后镜头。",
-    visual: "hands",
-  },
-  {
-    title: "舞台队形完整呈现",
-    scene: "文艺演出群舞高潮。",
-    quality: "安全全景，曝光和灯光正常。",
-    person: "队形完整，授权已确认。",
-    value: "展示节目主体与空间关系。",
-    issue: "无已知问题。",
-    grade: "A",
-    reason: "景别匹配内容，真实完整且合规。",
-    risk: "过多裁切会破坏队形。",
-    action: "保留必要全景时长，与同场细节衔接。",
-    visual: "stage",
-  },
-  {
-    title: "构图稍空的会场",
-    scene: "会议开始前，主题横幅可读。",
-    quality: "清晰，空白略多。",
-    person: "无可识别人物。",
-    value: "交代地点与主题。",
-    issue: "内容单一，不适合作主叙事。",
-    grade: "B",
-    reason: "适合作为真实环境补充。",
-    risk: "长时间使用造成信息停滞。",
-    action: "短暂建立空间，必要时适度裁切。",
-    visual: "hall",
-  },
-  {
-    title: "志愿者真实协助",
-    scene: "校园服务现场，连续记录帮助搬运。",
-    quality: "主体清楚，运动稳定。",
-    person: "自然交流，拍摄发布意愿已确认。",
-    value: "行动清楚，体现服务过程。",
-    issue: "无已知问题。",
-    grade: "A",
-    reason: "真实行动具有内容价值，技术与授权可靠。",
-    risk: "剪辑过短可能看不清动作。",
-    action: "保留行为和互动，避免空洞配乐替代信息。",
-    visual: "service",
-  },
-  {
-    title: "颁奖被前景完全遮挡",
-    scene: "颁奖过程中其他拍摄者挡住主体。",
-    quality: "遮挡占据主要画面。",
-    person: "无法看清交接动作。",
-    value: "关键动作未被有效记录，另一机位可用。",
-    issue: "无有效内容。",
-    grade: "C",
-    reason: "严重遮挡，不能承担该叙事任务。",
-    risk: "观众无法理解人物与动作。",
-    action: "调取辅机位；复盘站位，不要求正式参与者重演。",
-    visual: "block",
-  },
-  {
-    title: "旧活动掌声冒充本次反应",
-    scene: "上学期会议的观众鼓掌。",
-    quality: "清晰稳定。",
-    person: "出席人员与本次不一致。",
-    value: "计划插到本次发言之后。",
-    issue: "跨时间拼接且没有资料标注。",
-    grade: "X",
-    reason: "让观众误认为不存在的现场反应。",
-    risk: "制造虚假支持与因果。",
-    action: "弃用这种拼接，使用本次真实反应；资料用途另行标注审核。",
-    visual: "audience",
+    id: "volunteer",
+    label: "志愿 / 采访",
+    title: "校园志愿服务短片",
+    place: "校门口 / 广场",
+    format: "竖屏 9:16（抖音 / 视频号）",
+    duration: "60 秒",
+    moments: "搬运物资、指路协助、学生简短采访、团队收尾",
   },
 ];
-export const questions = [
-  {
-    q: "常规活动的团队默认设置是？",
-    a: [
-      "4K / 30fps / 通常 1/60 秒",
-      "1080P / 60fps / 固定 1/500 秒",
-      "所有设备使用最高帧率",
+
+export const shootChecks = [
+  "活动时间、地点、进场踩点时间已确认",
+  "只有一次的关键节点（揭牌/签字/颁奖）已标出",
+  "横屏 / 竖屏、时长、发布平台和交片时间已明确",
+  "主办方已提供最终文字版领导/嘉宾名单",
+  "A / B 机位与收音负责人已分好",
+  "电池满电、备用卡已清空、收音麦试过声音",
+  "现场灯光已试录 5 秒，确认无横条频闪",
+  "已明确收工后谁负责双备份与上传网盘",
+];
+
+// === 第 2 章：相机参数速查（6 场景 × 5 设备） ===
+export type CameraScenarioId =
+  | "meeting"
+  | "ceremony"
+  | "sun"
+  | "cloudy"
+  | "stage"
+  | "night";
+
+export type CameraDeviceId =
+  | "s5m2"
+  | "sony"
+  | "pocket3"
+  | "drone"
+  | "phone";
+
+export type CameraAdvice = {
+  resFps: string;
+  shutter: string;
+  aperture: string;
+  iso: string;
+  wb: string;
+  color: string;
+  pitfall: string;
+  rescue: string;
+};
+
+export const cameraScenarios: { id: CameraScenarioId; label: string; hint: string }[] = [
+  { id: "meeting", label: "礼堂 / 报告厅", hint: "LED 屏与顶灯混光" },
+  { id: "ceremony", label: "室内揭牌 / 签约", hint: "抓动作 + 多人同框" },
+  { id: "sun", label: "晴天户外", hint: "阳光直射易过曝" },
+  { id: "cloudy", label: "阴天 / 校园树荫", hint: "光线柔和但偏冷" },
+  { id: "stage", label: "晚会 / 舞台演出", hint: "明暗反差剧烈" },
+  { id: "night", label: "傍晚 / 校园夜景", hint: "暗部噪点与路灯" },
+];
+
+export const cameraDevices: { id: CameraDeviceId; label: string }[] = [
+  { id: "s5m2", label: "松下 S5M2" },
+  { id: "sony", label: "索尼微单" },
+  { id: "pocket3", label: "大疆 Pocket 3" },
+  { id: "drone", label: "大疆无人机" },
+  { id: "phone", label: "手机" },
+];
+
+const scenarioBase: Record<CameraScenarioId, Omit<CameraAdvice, "iso" | "color" | "aperture" | "rescue">> = {
+  meeting: {
+    resFps: "4K · 30fps",
+    shutter: "1/50 秒（防频闪）",
+    wb: "固定 4000K–4500K",
+    pitfall: "报告厅 LED 大屏和顶灯容易出现滚动横条，开自动白平衡人脸也会随 PPT 变色。",
+  },
+  ceremony: {
+    resFps: "4K · 30fps",
+    shutter: "1/50 或 1/60 秒",
+    wb: "固定 4500K–5200K",
+    pitfall: "光圈开太大（F1.4–F2）会让站成一排的几位嘉宾有的清楚、有的糊掉。",
+  },
+  sun: {
+    resFps: "4K · 30fps",
+    shutter: "1/60 秒（加 ND 镜）",
+    wb: "固定 5400K–5600K",
+    pitfall: "没有 ND 镜就直接把快门拉到 1/4000 秒，人物跑动和挥手会显得干硬卡顿。",
+  },
+  cloudy: {
+    resFps: "4K · 30fps",
+    shutter: "1/60 秒",
+    wb: "固定 6000K–6500K",
+    pitfall: "用日光 5200K 会把阴天皮肤拍得发青发灰，人物脸色不好看。",
+  },
+  stage: {
+    resFps: "4K · 30fps（慢动作 60fps）",
+    shutter: "1/50 秒（60fps 用 1/100）",
+    wb: "固定 3800K–4200K",
+    pitfall: "用平均测光盯着黑背景，聚光灯一打在演员脸上瞬间爆白成一张纸。",
+  },
+  night: {
+    resFps: "4K · 30fps",
+    shutter: "1/50 秒（保进光）",
+    wb: "固定 3400K–4000K",
+    pitfall: "盲目把 ISO 推太高，画面满是彩色噪点，后期降噪直接糊成油画。",
+  },
+};
+
+export function getCameraAdvice(
+  scenario: CameraScenarioId,
+  device: CameraDeviceId,
+): CameraAdvice {
+  const b = scenarioBase[scenario];
+  const lowLight = scenario === "stage" || scenario === "night" || scenario === "meeting";
+
+  if (device === "s5m2") {
+    return {
+      ...b,
+      aperture: scenario === "ceremony" ? "F4 – F5.6（多人清晰）" : scenario === "sun" ? "F4 – F8" : "F2.8（稳妥）",
+      iso:
+        scenario === "sun"
+          ? "640（V-Log 低原生）"
+          : scenario === "cloudy"
+            ? "640"
+            : scenario === "stage"
+              ? "640 或 4000（高原生）"
+              : scenario === "night"
+                ? "4000（高原生）"
+                : "640 – 1600 / 必要直接跳 4000",
+      color: "V-Log（急出改标准）",
+      rescue:
+        scenario === "meeting" || scenario === "stage"
+          ? "试录 5 秒回放看横条；S5M2 可用 Synchro Scan 微调快门彻底消频闪。暗场直接跳双原生 ISO 4000，别卡 2500。"
+          : scenario === "sun"
+            ? "优先拧 ND 镜把曝光压回高光不爆；没带 ND 时适当收光圈到 F8–F11 救高光。"
+            : "确认 V-Log 曝光直方图略向右偏（但高光别削平），回去套官方 V-Log 转 Rec.709 LUT。",
+    };
+  }
+
+  if (device === "sony") {
+    return {
+      ...b,
+      aperture: scenario === "ceremony" ? "F4 – F5.6（多人清晰）" : scenario === "sun" ? "F5.6 – F8" : "F2.8",
+      iso:
+        scenario === "sun"
+          ? "800（S-Log3 低原生）"
+          : scenario === "cloudy"
+            ? "800"
+            : lowLight
+              ? "视机型双原生档（如 800 / 12800 或 800 / 3200）"
+              : "800 – 1600",
+      color: "S-Log3 / S-Gamut3.Cine（急出用 PP 关 / 标准）",
+      rescue:
+        scenario === "stage"
+          ? "开启斑马纹（设 90–95%）盯演员脸部，追光切亮时马上降半档。"
+          : "不同索尼机型高原生 ISO 不同，提前开机查一眼；S-Log3 拍完务必用对应还原 LUT。",
+    };
+  }
+
+  if (device === "pocket3") {
+    return {
+      ...b,
+      aperture: "固定 F2.0（无法调节）",
+      iso: scenario === "sun" ? "50 – 100（装 ND 镜）" : lowLight ? "自动上限 1600–3200" : "100 – 400",
+      color: "D-Log M（急出用普通），锐化设 -1",
+      rescue:
+        scenario === "sun"
+          ? "Pocket 3 光圈锁死 F2.0，大太阳下不挂磁吸 ND 镜几乎必过曝，出外景包里一定要塞一片。"
+          : "开启锁定暴露/对焦防止走动时亮度乱跳；急着当天交片直接切普通色彩模式。",
+    };
+  }
+
+  if (device === "drone") {
+    return {
+      ...b,
+      resFps: "4K · 30fps（航拍巡航慢一点）",
+      shutter: scenario === "sun" ? "1/60 秒（必装 ND 镜）" : "1/50 – 1/60 秒",
+      aperture: "固定光圈（依机型）",
+      iso: scenario === "sun" ? "100" : scenario === "night" ? "400 – 1600（谨慎控噪）" : "100 – 400",
+      color: "D-Log M（急出用普通），锐化设 -1",
+      rescue:
+        "起飞前先确认校内飞行报备许可，远离人群正上方和高压线；镜头尽量匀速平推或缓升，别急打杆甩镜头。",
+    };
+  }
+
+  return {
+    ...b,
+    aperture: "手机固定光圈",
+    shutter: scenario === "meeting" || scenario === "stage" ? "开防闪烁 50Hz / 锁 1/50" : "常规自动并锁定曝光",
+    iso: "能不拉高就别拉高（点暗处会爆噪点）",
+    wb: scenario === "meeting" || scenario === "stage" ? "锁定白平衡，别让肤色乱跳" : b.wb,
+    color: "普通 SDR（没把握别开 HDR / Log）",
+    rescue:
+      "擦干净镜头！长按屏幕锁住对焦和曝光（AE/AF Lock），把小太阳图标稍微往下拉一点点，人脸不爆白就赢了。",
+  };
+}
+
+// === 第 3 章：4 类校园活动分镜清单 ===
+export type ShotItem = {
+  shot: string;
+  content: string;
+  cam: string;
+  dur: string;
+  note: string;
+};
+
+export const shotLists: Record<
+  "meeting" | "ceremony" | "stage" | "volunteer",
+  { label: string; tip: string; items: ShotItem[] }
+> = {
+  meeting: {
+    label: "会议 / 讲座",
+    tip: "先录稳整段发言和好声音，再去侧面补听众反应，绝不挡前排观众。",
+    items: [
+      { shot: "全景", content: "会场全貌、主屏幕主题字与到场人数", cam: "A 机位", dur: "6–8 秒", note: "开场前趁人刚坐满先拍一条稳的" },
+      { shot: "中景", content: "主持人开场与嘉宾席整体关系", cam: "A 机位", dur: "6–8 秒", note: "画面别把两侧嘉宾脑袋切半边" },
+      { shot: "近景", content: "主讲人讲话（保留完整金句）", cam: "A 机位", dur: "全程录", note: "三脚架锁死，留意话筒声音别炸" },
+      { shot: "反应", content: "台下认真听讲、抬头看 PPT、点头记录", cam: "B 机位", dur: "各 6 秒", note: "找光线顺眼的侧前方，多攒 4–5 条" },
+      { shot: "特写", content: "本子记笔记的手、桌牌名、话筒", cam: "B 机位", dur: "5 秒", note: "剪辑藏跳切全靠这几条" },
+      { shot: "全景", content: "提问互动与结束掌声", cam: "A / B", dur: "6–8 秒", note: "鼓掌必须用本次现场的真掌声" },
     ],
-    correct: 0,
-    why: "常规统一 4K、30fps，1/60 秒为基准；频闪与慢动作需要测试例外。",
-    chapter: 1,
+  },
+  ceremony: {
+    label: "揭牌 / 签约 / 颁奖",
+    tip: "提前踩点站好 45° 斜前方，动作开始前 5 秒就按录制，绝不喊人重演。",
+    items: [
+      { shot: "空镜", content: "活动海报、主视觉展板、未揭开的红绸", cam: "B 机位", dur: "5–6 秒", note: "活动开始前 20 分钟赶紧拍完" },
+      { shot: "全景", content: "台上嘉宾就位、主持宣布环节开始", cam: "A 机位", dur: "8 秒+", note: "提前确认平面摄影师站哪，别撞位" },
+      { shot: "中景", content: "揭牌拉绸 / 落笔签字 / 递交证书完整动作", cam: "A 机位", dur: "全程录", note: "动作前后多留 5 秒，千万别早停" },
+      { shot: "特写", content: "笔尖落纸、印章、证书封面与双手交接", cam: "B 机位", dur: "5–6 秒", note: "光圈收一点到 F4 防虚焦" },
+      { shot: "中全景", content: "握手、举证合影、全场掌声", cam: "A 机位", dur: "8 秒", note: "合影时所有人正脸看前方别遮挡" },
+      { shot: "近景", content: "会后展品细节、嘉宾驻足讨论", cam: "B 机位", dur: "各 6 秒", note: "用来收尾交代成果与氛围" },
+    ],
+  },
+  stage: {
+    label: "晚会 / 文艺演出",
+    tip: "先看节目单提前蹲位，舞台明暗突变时死盯人脸高光别爆白。",
+    items: [
+      { shot: "全景", content: "舞台灯光亮起与整场观众席", cam: "A 机位", dur: "6–8 秒", note: "黑场切换时别开自动对焦拉风箱" },
+      { shot: "全景", content: "群舞完整队形与舞台视觉", cam: "A 机位", dur: "整段关键拍", note: "远端架高避开前排举手机的手" },
+      { shot: "中近景", content: "领舞 / 主唱情绪与动作高潮", cam: "B 机位", dur: "8–10 秒", note: "手动曝光守住人脸不过曝" },
+      { shot: "特写", content: "乐器拨弦、袖口翻飞、眼神与汗珠", cam: "B 机位", dur: "5 秒", note: "升格 60fps 放慢剪高潮特别出片" },
+      { shot: "反应", content: "台下挥荧光棒、欢呼、鼓掌笑脸", cam: "B 机位", dur: "各 6 秒", note: "转场和结尾情绪全靠观众画面" },
+      { shot: "全景", content: "谢幕鞠躬与大合影", cam: "A 机位", dur: "8 秒+", note: "结束前别急着关机收三脚架" },
+    ],
+  },
+  volunteer: {
+    label: "志愿服务 / 校园采访",
+    tip: "少拍一群人排排站比耶，多贴近拍事情怎么发生；采访一定戴耳机听声音。",
+    items: [
+      { shot: "全景", content: "服务点帐篷、旗帜与校园环境", cam: "A / B", dur: "6 秒", note: "一眼交代时间地点和天气氛围" },
+      { shot: "中景", content: "搬运物资、清扫、签到登记、耐心指路", cam: "B 机位", dur: "各 6–8 秒", note: "抓自然动作，别指挥对方停下来看镜头" },
+      { shot: "特写", content: "志愿红马甲、递水、登记本签字、汗水", cam: "B 机位", dur: "5 秒", note: "把故事的温度藏在手部细节里" },
+      { shot: "近景", content: "简短采访（2 个问题以内，说完停 2 秒）", cam: "A 机位", dur: "完整回答", note: "先确认受访者姓名学院，再开录" },
+      { shot: "中景", content: "志愿者和同学/老师之间的自然互动笑脸", cam: "B 机位", dur: "6 秒", note: "收在“两个人交流”的瞬间" },
+      { shot: "全景", content: "收尾背影或团队并肩离开校园画面", cam: "B 机位", dur: "6–8 秒", note: "比大合影喊口号更耐看" },
+    ],
+  },
+};
+
+// === 第 4 章：8 个素材筛选实战案例 ===
+export type ReviewCase = {
+  title: string;
+  desc: string;
+  grade: "A" | "B" | "C" | "X";
+  verdict: string;
+  rescue: string;
+};
+
+export const reviewCases: ReviewCase[] = [
+  {
+    title: "揭牌红绸落下的完整 8 秒",
+    desc: "A 机位三脚架拍稳，曝光和肤色都正常，嘉宾名字已拿到主办方最终名单。",
+    grade: "A",
+    verdict: "标准 A 档必用镜头。信息完整、画面稳、身份确认清楚，直接进精选。",
+    rescue: "留好动作前 2 秒和合影后 3 秒的余量，方便粗剪卡点。",
   },
   {
-    q: "现场出现 LED 频闪，应该怎样处理？",
-    a: [
-      "坚持 1/60 不变",
-      "现场试录并测试防频闪、快门等设置，记录例外",
-      "只提高锐化",
-    ],
+    title: "展厅入口空镜（轻微手持呼吸感）",
+    desc: "画质清晰、无路人遮挡，但手持时有极其轻微的晃动，用作开场 2.5 秒环境交代。",
+    grade: "B",
+    verdict: "B 档补位。信息真实无误，轻微晃动不影响看懂环境，适合做过渡。",
+    rescue: "剪映里轻度开一下防抖即可，别开太猛把边缘拉果冻。",
+  },
+  {
+    title: "领导致辞时正好低头眨眼、张嘴吸气",
+    desc: "清晰度很高，但截到的这一秒表情特别尴尬，旁边同场 B 机位有自然微笑听讲的画面。",
+    grade: "C",
+    verdict: "C 档弃用。同一现场明明有自然稳妥的画面，就别把尴尬瞬间放进成片。",
+    rescue: "保留原件别删，成片切到同一时间段的自然表情或现场展品特写。",
+  },
+  {
+    title: "彩排时拍的满场鼓掌镜头",
+    desc: "画面又亮又清晰，鼓掌特别整齐。剪辑想把它接在正式开幕发言后面凑气氛。",
+    grade: "X",
+    verdict: "X 档禁发。彩排不是正式发言，拼接上去等于编造现场反应。",
+    rescue: "老老实实用当天正式环节的真实掌声；没有就用发言画面直接切下个场景。",
+  },
+  {
+    title: "拍到工作人员电脑屏幕上的电话名单",
+    desc: "拍志愿服务登记画面时，背景里的表格清清楚楚露出了十几位同学的手机号和身份证号。",
+    grade: "X",
+    verdict: "X 档禁发。涉及学生隐私和个人信息，哪怕构图再好也不能直接放出去。",
+    rescue: "先隔离并提醒负责人；若非用不可，必须裁剪或打严密马赛克，确认完全看不清后再审。",
+  },
+  {
+    title: "自动对焦跑偏的颁奖特写",
+    desc: "颁发证书时焦点死死锁在了后面背景板上，人物和证书全虚成一团，没有其他清晰机位。",
+    grade: "C",
+    verdict: "C 档弃用。严重失焦且观感难受，不要拿来当主镜头展示。",
+    rescue: "换成同一场活动的大合影或清晰的中全景画面交代颁奖结果，如实告诉负责人少了一条特写。",
+  },
+  {
+    title: "台下同学低头认真记笔记的 6 秒",
+    desc: "B 机位侧面抓拍，光线自然，前景稍微有一点点另一位同学的肩膀虚化遮挡。",
+    grade: "B",
+    verdict: "B 档补位。前景微虚反而有现场感，垫在发言句子之间藏跳切特别好用。",
+    rescue: "检查一下没挡住主人物的脸即可直接使用，控制在 2–3 秒。",
+  },
+  {
+    title: "不确定嘉宾头衔，准备凭听写打字幕",
+    desc: "嘉宾发言画面和声音都很棒，但名字和“副院长 / 院长助理”没找到主办方书面确认。",
+    grade: "X",
+    verdict: "X 档暂缓（待核实前禁发）。头衔打错字是校园宣传最尴尬的翻车之一。",
+    rescue: "先问主办方要文字版确认名单；拿不到之前先留空标红，绝不能猜着发出去。",
+  },
+];
+
+// === 第 6 章：标准目录结构 ===
+export const folders = [
+  { name: "01_原始素材", desc: "按 A机位 / B机位 / 航拍 / 录音 原目录拷入，只读不改名" },
+  { name: "02_工程文件", desc: "剪映 / 达芬奇 / PR 工程与草稿备份" },
+  { name: "03_图文与名单", desc: "活动流程、主持稿、确认名单、封面图" },
+  { name: "04_音频与音乐", desc: "配音、背景音乐、音效（留出处记录）" },
+  { name: "05_交审样片", desc: "V01 / V02 / V03 递增命名，旧版保留" },
+  { name: "06_最终成片", desc: "过审高清母版、平台发布版与发布链接" },
+];
+
+// === 第 7 章：4 套常用导出预设 ===
+export type ExportPreset = {
+  id: string;
+  label: string;
+  ratio: string;
+  res: string;
+  fps: string;
+  codec: string;
+  bitrate: string;
+  note: string;
+};
+
+export const exportPresets: ExportPreset[] = [
+  {
+    id: "wx",
+    label: "公众号 / B站",
+    ratio: "16:9 横屏",
+    res: "3840×2160（或 1920×1080）",
+    fps: "30fps（与拍摄一致）",
+    codec: "MP4 · H.264",
+    bitrate: "4K 约 35–50 Mbps / 1080P 约 12–20 Mbps",
+    note: "公众号单视频常有体积限制，超过就下调到 1080P、12–15 Mbps，清晰度依然够手机看。",
+  },
+  {
+    id: "short",
+    label: "抖音 / 视频号",
+    ratio: "9:16 竖屏",
+    res: "1080×1920（或 2160×3840）",
+    fps: "30fps",
+    codec: "MP4 · H.264",
+    bitrate: "1080P 约 12–18 Mbps / 4K 约 30–45 Mbps",
+    note: "别拿横屏直接拉伸。新建 9:16 时间线重新挪构图，底部 20% 和右侧 15% 空出来别压字。",
+  },
+  {
+    id: "screen",
+    label: "礼堂 / 展厅大屏",
+    ratio: "按场地方实际比例",
+    res: "1920×1080 或 3840×2160",
+    fps: "30fps",
+    codec: "MP4 · H.264（最稳兼容）",
+    bitrate: "1080P 约 20 Mbps / 4K 约 45 Mbps",
+    note: "大屏播控电脑有时比较老，别用 H.265 或冷门封装。活动前一天拷进 U 盘实机放一遍最保险。",
+  },
+  {
+    id: "master",
+    label: "团队归档母版",
+    ratio: "原工程画幅",
+    res: "3840×2160",
+    fps: "与拍摄一致",
+    codec: "MP4 · H.264（高码率）或 ProRes",
+    bitrate: "4K 约 60–80 Mbps",
+    note: "留一条干净不压平台水印的高清母版放进 06_最终成片，年底剪回顾片直接用。",
+  },
+];
+
+export const deliveryChecks = [
+  "整片脱开剪辑软件，用播放器完整看了一遍",
+  "无黑帧、闪帧、意外卡顿或多余的片尾尾巴",
+  "人名、职务、活动名、日期逐字核对了主办方名单",
+  "人声清楚不爆音，BGM 没盖住发言（手机外放也听过）",
+  "没有遗漏的 Log 灰片镜头，多机位肤色冷暖基本一致",
+  "竖屏字幕避开了抖音/视频号底部和右侧按钮区",
+  "画幅、分辨率、帧率、编码与目标平台一致",
+  "背景无隐私信息（电话/证件/内部表格），音乐无明显侵权风险",
+  "发出去的是最终过审的版本号（没拿成旧的 V01）",
+  "成片、工程、原素材和发布链接已收进标准目录",
+];
+
+// === 第 8 章：8 道真实踩坑自测题 ===
+export type QuizItem = {
+  q: string;
+  options: string[];
+  correct: number;
+  why: string;
+  chapter: number;
+};
+
+export const quizQuestions: QuizItem[] = [
+  {
+    q: "刚进学术报告厅试拍，屏幕上一道道黑横条不停滚动，第一时间该调哪个？",
+    options: ["把 ISO 调低", "把快门改成 1/50 或 1/100 秒", "把帧率从 30fps 改成 60fps", "打开自动白平衡"],
     correct: 1,
-    why: "灯光调制与电网频率会影响频闪，必须根据实际灯光测试回看。",
-    chapter: 1,
-  },
-  {
-    q: "Log 与 LUT 的关系是？",
-    a: [
-      "Log 是一种 LUT 文件",
-      "任何品牌都可以混用同一技术 LUT",
-      "Log 是编码曲线，LUT 是颜色映射，需匹配输入",
-    ],
-    correct: 2,
-    why: "曲线和色域不同，技术转换需与具体素材模式匹配。",
-    chapter: 1,
-  },
-  {
-    q: "多人颁奖时，首先要保证什么？",
-    a: ["背景尽可能虚化", "关键人物和交接动作清楚完整", "每秒换一个机位"],
-    correct: 1,
-    why: "景深、构图和机位都应服务于关键事实，不只追求虚化。",
+    why: "国内电网是 50Hz，LED 屏和日光灯频闪时，把快门切到 1/50 或 1/100 秒（50 的整数倍）试录 5 秒就能消掉横条。",
     chapter: 2,
   },
   {
-    q: "嘉宾身份无法核实时如何处理？",
-    a: ["先猜职务发布", "只看画面是否清晰", "暂停相关身份使用，向负责人核实"],
-    correct: 2,
-    why: "姓名职务必须与实际人物一致，不能发布后再核实。",
+    q: "大太阳底下拍户外开幕式，快门本来 1/60 秒画面过曝发白，最好的处理方式是？",
+    options: ["直接把快门拉到 1/4000 秒", "拧上 ND 减光镜，保持快门 1/60 秒", "开成 Log 模式就不过曝了", "把白平衡调成 3200K"],
+    correct: 1,
+    why: "快门拉太快会让动作显得一顿一顿的，优先上 ND 镜减光；真没带 ND 再适度收小光圈救高光。",
+    chapter: 2,
+  },
+  {
+    q: "拍两位老师面对面交谈，突然跑到对面去拍，剪出来最容易出什么问题？",
+    options: ["画面会变暗", "越轴了，两个人看起来像各自盯着墙说话", "声音会变小", "画质会下降"],
+    correct: 1,
+    why: "待在轴线同一侧拍，切换时视线一左一右自然衔接；随便越轴会让观众瞬间晕掉方向。",
     chapter: 3,
   },
   {
-    q: "把会前握手剪成签约后的庆祝，应如何评级？",
-    a: ["A，画面清晰", "B，稍作调色即可", "X，改变上下文造成虚假因果"],
+    q: "正式揭牌仪式太忙，A 机位没拍到嘉宾拉红绸那一下，收尾时该怎么办？",
+    options: ["请领导和嘉宾再拉一次重演一遍", "拿去年活动揭牌镜头顶替", "如实报告缺失，用当天真实的合影和展品成果镜头交代", "随便剪一段空展厅装作揭牌"],
     correct: 2,
-    why: "真实素材也可以因错误拼接产生虚假行为意义，当前版本不能发布。",
+    why: "正式活动绝不喊参与者重演，也不能拿往年画面冒充。坦诚沟通并用真实成果画面补交代，才守得住新闻底线。",
     chapter: 3,
   },
   {
-    q: "本地工程复制给同事后打不开素材，最可能是？",
-    a: ["工程未包含或未关联完整媒体", "文件名字太短", "一定需要购买会员"],
-    correct: 0,
-    why: "工程通常包含编辑信息与媒体引用，交接需检查关联素材和重连。",
+    q: "剪辑时发现，彩排拍的掌声比正式场响亮整齐得多，能接到正式发言后面吗？",
+    options: ["可以，只要观众看不出来", "不行，跨时间拼接等于伪造现场反应（X 档禁发）", "调点色调就行", "放进 B 档补位使用"],
+    correct: 1,
+    why: "画面好看不能大过事实准确。彩排掌声接正式发言属于制造虚假因果，一律标 X 禁发。",
     chapter: 4,
   },
   {
-    q: "J-cut 的典型特征是？",
-    a: ["声音比对应画面更早进入", "声音晚于画面结束才开始", "字幕全部靠边"],
+    q: "有人说话的片段里，人声和背景音乐分别放在哪两个音量区间比较舒服？",
+    options: ["人声 -6 ~ -12 dB，BGM -22 ~ -28 dB", "人声 0 dB，BGM -3 dB", "人声 -25 dB，BGM -10 dB", "两个都拉满一样大"],
     correct: 0,
-    why: "下一镜头声音先于画面进入，可自然引出场景或人物。",
-    chapter: 4,
-  },
-  {
-    q: "什么时候可以把文件命名为 FINAL_已审核？",
-    a: ["第一次导出后", "明确版本确认通过审核后", "剪辑者觉得满意时"],
-    correct: 1,
-    why: "FINAL 只用于确认审核通过的最终版本，新改动须重新版本与审核。",
+    why: "人声保持清晰不爆音（-6 ~ -12 dB），BGM 在说话时压低到 -22 ~ -28 dB，手机外放也能听清每个字。",
     chapter: 5,
   },
   {
-    q: "网盘上传显示完成后，还应该做什么？",
-    a: [
-      "立即删除所有原件",
-      "核对数量大小，抽检播放并验证接收权限",
-      "只发一句“传完了”",
-    ],
-    correct: 1,
-    why: "任务完成提示不能代替完整性、可用性与访问验证。",
-    chapter: 5,
-  },
-  {
-    q: "MP4 与 H.264 分别代表什么？",
-    a: ["都是分辨率", "帧率和码率", "封装格式与视频编码"],
+    q: "收工赶着回宿舍，哪种交接和清卡操作是对的？",
+    options: ["把原片发微信群里，然后直接格式化卡", "只把 MP4 拖出来，其他文件夹全删掉", "整卡原目录拷进电脑和网盘，核对文件数并抽查播放后再清卡", "改名叫 终版_最终2 存桌面"],
     correct: 2,
-    why: "封装承载流，编码压缩图像；分辨率、帧率和码率是不同参数。",
+    why: "微信会严重压缩原片，漏拷附属目录容易丢失音频和元数据。双备份抽查完再格式化，是保命铁律。",
     chapter: 6,
   },
   {
-    q: "交付检查表全部勾选意味着？",
-    a: [
-      "自动取得学校发布批准",
-      "已具备提交审核或交付条件，仍需正式批准",
-      "可以跳过版权检查",
-    ],
+    q: "在剪映导完一条竖屏抖音版视频，导出进度到 100% 后最该补做哪一步？",
+    options: ["直接发出去，有问题评论区再改", "关掉剪辑软件，用播放器/手机从头到尾完整看一遍听一遍", "把码率再翻五倍重导一次", "把文件改名成 最终不改版.mp4"],
     correct: 1,
-    why: "检查器是自查工具，不能代替学校审核与发布权限。",
-    chapter: 6,
+    why: "很多黑帧、字幕被按钮遮挡、人声太小、漏还原灰片的问题，只有在播放器里从第一秒看到最后一秒才抓得出来。",
+    chapter: 7,
   },
-];
-export const folders = [
-  "01_原始素材",
-  "02_筛选素材",
-  "03_音频资料",
-  "04_剪辑工程",
-  "05_审核版本",
-  "06_最终成片",
-  "07_封面与文案",
-];
-export const fileTasks = [
-  {
-    source: "相机卡工作副本 001.mp4",
-    folder: 0,
-    name: "20261008_校园活动_A机位_001.mp4",
-    tip: "日期、活动、机位、序号齐全；卡内原件保留。",
-  },
-  {
-    source: "同期声录音.wav",
-    folder: 2,
-    name: "20261008_校园活动_同期声_001.wav",
-    tip: "声音文件放入音频资料，并记录对应机位和时间。",
-  },
-  {
-    source: "第一次交审视频.mp4",
-    folder: 4,
-    name: "校园活动_V01_待审.mp4",
-    tip: "未通过审核不能使用 FINAL。",
-  },
-  {
-    source: "已获批准的最终视频.mp4",
-    folder: 5,
-    name: "校园活动_FINAL_已审核.mp4",
-    tip: "只有明确批准的版本进入最终成片。",
-  },
-  {
-    source: "剪映工程文件",
-    folder: 3,
-    name: "校园活动_V02_工程",
-    tip: "工程与关联媒体说明一起交接。",
-  },
-  {
-    source: "发布封面.png",
-    folder: 6,
-    name: "校园活动_封面.png",
-    tip: "封面与发布文案统一管理。",
-  },
-];
-export const sources = [
-  ["大疆 · 按型号选择官方 LUT", "https://www.dji.com/lut"],
-  [
-    "索尼 · 什么是 LUT",
-    "https://www.sony.com/zh-cn/electronics/support/articles/00197011",
-  ],
-  [
-    "松下 · V-Log 转换与 LUT",
-    "https://pro-av.panasonic.net/en/cinema_camera_varicam_eva/support/lut/",
-  ],
-  ["剪映 · 官方客户端与当前功能", "https://www.capcut.cn/"],
-  ["百度网盘 · 官方客户端与账号权益", "https://pan.baidu.com/"],
 ];

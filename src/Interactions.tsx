@@ -1,5 +1,18 @@
 import { useState } from "react";
-import { cases, workflow, folders, fileTasks } from "./content";
+import {
+  eventPresets,
+  cameraScenarios,
+  cameraDevices,
+  getCameraAdvice,
+  shotLists,
+  reviewCases,
+  folders,
+  exportPresets,
+  quizQuestions,
+  type CameraScenarioId,
+  type CameraDeviceId,
+} from "./content";
+
 export type Saved = {
   read: number[];
   checks: Record<string, boolean>;
@@ -7,9 +20,726 @@ export type Saved = {
   answers: Record<string, number>;
   submitted: boolean;
   last: number;
-  files: Record<string, boolean>;
-  plan: string;
 };
+
+function CopyButton({ text, label = "复制" }: { text: string; label?: string }) {
+  const [copied, setCopied] = useState(false);
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  }
+  return (
+    <button type="button" className="btn-ghost" onClick={handleCopy}>
+      {copied ? "已复制 ✓" : label}
+    </button>
+  );
+}
+
+// === 第 1 章：出活任务单生成器 ===
+export function TaskBriefBuilder() {
+  const [presetId, setPresetId] = useState(eventPresets[0].id);
+  const [title, setTitle] = useState(eventPresets[0].title);
+  const [date, setDate] = useState("2026-10-08 09:00");
+  const [place, setPlace] = useState(eventPresets[0].place);
+  const [format, setFormat] = useState<string>(eventPresets[0].format);
+  const [duration, setDuration] = useState(eventPresets[0].duration);
+  const [moments, setMoments] = useState(eventPresets[0].moments);
+  const [crew, setCrew] = useState("A机位：小李  B机位：小王  剪辑：小陈");
+  const [deadline, setDeadline] = useState("次日 12:00 交 V01 初审");
+
+  function applyPreset(id: string) {
+    const p = eventPresets.find((x) => x.id === id);
+    if (!p) return;
+    setPresetId(id);
+    setTitle(p.title);
+    setPlace(p.place);
+    setFormat(p.format);
+    setDuration(p.duration);
+    setMoments(p.moments);
+  }
+
+  const sheet = [
+    `【拍摄任务单】${title || "未填写活动名"}`,
+    `时间：${date || "待确认"}`,
+    `地点：${place || "待确认"}`,
+    `画幅 / 平台：${format}`,
+    `目标时长：${duration}`,
+    `关键节点：${moments}`,
+    `分工：${crew}`,
+    `交片节点：${deadline}`,
+    `提醒：名单提前要文字版；收工整卡双备份再清卡。`,
+  ].join("\n");
+
+  return (
+    <section className="tool-card">
+      <div className="tool-head">
+        <div>
+          <span className="eyebrow">实用工具</span>
+          <h3>出发前任务单生成器</h3>
+        </div>
+        <CopyButton text={sheet} label="复制任务单" />
+      </div>
+      <div className="chip-row">
+        {eventPresets.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            className={`chip${presetId === p.id ? " is-active" : ""}`}
+            onClick={() => applyPreset(p.id)}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+      <div className="form-grid">
+        <label>
+          活动名称
+          <input value={title} onChange={(e) => setTitle(e.target.value)} />
+        </label>
+        <label>
+          时间
+          <input value={date} onChange={(e) => setDate(e.target.value)} />
+        </label>
+        <label>
+          地点
+          <input value={place} onChange={(e) => setPlace(e.target.value)} />
+        </label>
+        <label>
+          目标时长
+          <input value={duration} onChange={(e) => setDuration(e.target.value)} />
+        </label>
+        <label className="span-2">
+          画幅与平台
+          <select value={format} onChange={(e) => setFormat(e.target.value)}>
+            <option>横屏 16:9（公众号 / B站 / 大屏）</option>
+            <option>竖屏 9:16（抖音 / 视频号）</option>
+            <option>横竖都要（先保横屏）</option>
+          </select>
+        </label>
+        <label className="span-2">
+          只有一次的关键节点
+          <input value={moments} onChange={(e) => setMoments(e.target.value)} />
+        </label>
+        <label>
+          小组成员分工
+          <input value={crew} onChange={(e) => setCrew(e.target.value)} />
+        </label>
+        <label>
+          交片时间
+          <input value={deadline} onChange={(e) => setDeadline(e.target.value)} />
+        </label>
+      </div>
+      <pre className="code-preview">{sheet}</pre>
+    </section>
+  );
+}
+
+// === 第 2 章：相机参数速查 + 存储卡时长速算 ===
+export function CameraFieldGuide() {
+  const [scenario, setScenario] = useState<CameraScenarioId>("meeting");
+  const [device, setDevice] = useState<CameraDeviceId>("s5m2");
+  const [bitrate, setBitrate] = useState(150);
+  const [cardGb, setCardGb] = useState(128);
+
+  const advice = getCameraAdvice(scenario, device);
+  const mbPerSec = bitrate / 8;
+  const gbPerHour = (mbPerSec * 3600) / 1000;
+  const usableGb = cardGb * 0.9; // 预留 10% 文件系统与安全余量
+  const totalMinutes = Math.floor((usableGb / gbPerHour) * 60);
+
+  return (
+    <>
+      <section className="tool-card">
+        <div className="tool-head">
+          <div>
+            <span className="eyebrow">现场速查</span>
+            <h3>场景 × 机型参数直查表</h3>
+          </div>
+        </div>
+        <div className="picker-group">
+          <span className="picker-label">你在什么场景？</span>
+          <div className="chip-row">
+            {cameraScenarios.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                className={`chip${scenario === s.id ? " is-active" : ""}`}
+                onClick={() => setScenario(s.id)}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="picker-group">
+          <span className="picker-label">手里拿的是什么设备？</span>
+          <div className="chip-row">
+            {cameraDevices.map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                className={`chip${device === d.id ? " is-active" : ""}`}
+                onClick={() => setDevice(d.id)}
+              >
+                {d.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <dl className="param-grid">
+          <div>
+            <dt>分辨率 / 帧率</dt>
+            <dd>{advice.resFps}</dd>
+          </div>
+          <div>
+            <dt>快门速度</dt>
+            <dd>{advice.shutter}</dd>
+          </div>
+          <div>
+            <dt>光圈</dt>
+            <dd>{advice.aperture}</dd>
+          </div>
+          <div>
+            <dt>ISO</dt>
+            <dd>{advice.iso}</dd>
+          </div>
+          <div>
+            <dt>白平衡</dt>
+            <dd>{advice.wb}</dd>
+          </div>
+          <div>
+            <dt>色彩模式</dt>
+            <dd>{advice.color}</dd>
+          </div>
+        </dl>
+
+        <div className="advice-notes">
+          <p className="note-warn">
+            <strong>最容易踩的坑：</strong>
+            {advice.pitfall}
+          </p>
+          <p className="note-tip">
+            <strong>现场怎么稳：</strong>
+            {advice.rescue}
+          </p>
+        </div>
+      </section>
+
+      <section className="tool-card">
+        <div className="tool-head">
+          <div>
+            <span className="eyebrow">小工具</span>
+            <h3>存储卡够录多久？</h3>
+          </div>
+        </div>
+        <div className="form-grid">
+          <label>
+            相机码率（Mbps）
+            <select value={bitrate} onChange={(e) => setBitrate(Number(e.target.value))}>
+              <option value={60}>60 Mbps（普通 1080P / 手机）</option>
+              <option value={100}>100 Mbps（4K 30fps 常见）</option>
+              <option value={150}>150 Mbps（S5M2 4K 4:2:0 / Pocket 3）</option>
+              <option value={200}>200 Mbps（4K 10bit 4:2:2 常见）</option>
+              <option value={400}>400 Mbps（高码率 ALL-I）</option>
+            </select>
+          </label>
+          <label>
+            存储卡容量（GB）
+            <select value={cardGb} onChange={(e) => setCardGb(Number(e.target.value))}>
+              <option value={64}>64 GB</option>
+              <option value={128}>128 GB</option>
+              <option value={256}>256 GB</option>
+              <option value={512}>512 GB</option>
+            </select>
+          </label>
+        </div>
+        <div className="stat-row">
+          <div>
+            <span>写入速度</span>
+            <strong>{mbPerSec.toFixed(1)} MB/s</strong>
+          </div>
+          <div>
+            <span>每小时占空间</span>
+            <strong>{gbPerHour.toFixed(1)} GB</strong>
+          </div>
+          <div>
+            <span>预留 10% 后约可录</span>
+            <strong>
+              {Math.floor(totalMinutes / 60)} 小时 {totalMinutes % 60} 分钟
+            </strong>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+// === 第 3 章：4 类活动必拍分镜清单 ===
+export function ShotListPlanner({
+  saved,
+  update,
+}: {
+  saved: Saved;
+  update: (s: Partial<Saved>) => void;
+}) {
+  const [kind, setKind] = useState<keyof typeof shotLists>("meeting");
+  const current = shotLists[kind];
+  const copyText = [
+    `【${current.label} · 必拍分镜清单】`,
+    ...current.items.map(
+      (x, i) => `${i + 1}. [${x.shot}] ${x.content}（${x.cam} · ${x.dur}）— ${x.note}`,
+    ),
+  ].join("\n");
+
+  return (
+    <section className="tool-card">
+      <div className="tool-head">
+        <div>
+          <span className="eyebrow">现场清单</span>
+          <h3>四类高频活动必拍分镜</h3>
+        </div>
+        <CopyButton text={copyText} label="复制清单" />
+      </div>
+      <div className="chip-row">
+        {(Object.keys(shotLists) as (keyof typeof shotLists)[]).map((k) => (
+          <button
+            key={k}
+            type="button"
+            className={`chip${kind === k ? " is-active" : ""}`}
+            onClick={() => setKind(k)}
+          >
+            {shotLists[k].label}
+          </button>
+        ))}
+      </div>
+      <p className="tool-sub">{current.tip}</p>
+      <div className="shot-list">
+        {current.items.map((item, i) => {
+          const key = `shot-${kind}-${i}`;
+          const checked = !!saved.checks[key];
+          return (
+            <label key={key} className={`shot-row${checked ? " is-done" : ""}`}>
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={(e) =>
+                  update({ checks: { ...saved.checks, [key]: e.target.checked } })
+                }
+              />
+              <span className="shot-tag">{item.shot}</span>
+              <span className="shot-body">
+                <strong>{item.content}</strong>
+                <small>
+                  {item.cam} · {item.dur} · {item.note}
+                </small>
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+// === 第 4 章：8 个素材筛选练习 ===
+export function ReviewDrill({
+  saved,
+  update,
+}: {
+  saved: Saved;
+  update: (s: Partial<Saved>) => void;
+}) {
+  const [idx, setIdx] = useState(0);
+  const c = reviewCases[idx];
+  const picked = saved.ratings[idx];
+  const doneCount = reviewCases.filter((_, i) => saved.ratings[i]).length;
+  const hitCount = reviewCases.filter((item, i) => saved.ratings[i] === item.grade).length;
+  const grades: { id: "A" | "B" | "C" | "X"; label: string }[] = [
+    { id: "A", label: "A 必用" },
+    { id: "B", label: "B 补位" },
+    { id: "C", label: "C 弃用" },
+    { id: "X", label: "X 禁发" },
+  ];
+
+  return (
+    <section className="tool-card">
+      <div className="tool-head">
+        <div>
+          <span className="eyebrow">
+            挑片练习 · 已做 {doneCount}/{reviewCases.length} · 判断对 {hitCount} 条
+          </span>
+          <h3>遇到这几条素材，你怎么分档？</h3>
+        </div>
+        {doneCount > 0 && (
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() => update({ ratings: {} })}
+          >
+            重做
+          </button>
+        )}
+      </div>
+
+      <div className="chip-row">
+        {reviewCases.map((_, i) => {
+          const r = saved.ratings[i];
+          const ok = r === reviewCases[i].grade;
+          return (
+            <button
+              key={i}
+              type="button"
+              className={`chip chip-num${idx === i ? " is-active" : ""}${r ? (ok ? " is-ok" : " is-bad") : ""}`}
+              onClick={() => setIdx(i)}
+            >
+              {i + 1}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="case-box">
+        <h4>{c.title}</h4>
+        <p>{c.desc}</p>
+        <div className="grade-row">
+          {grades.map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              className={`grade-btn${picked === g.id ? " is-picked" : ""}`}
+              onClick={() =>
+                update({ ratings: { ...saved.ratings, [idx]: g.id } })
+              }
+            >
+              {g.label}
+            </button>
+          ))}
+        </div>
+        {picked && (
+          <div className={`verdict ${picked === c.grade ? "is-ok" : "is-warn"}`}>
+            <p>
+              <strong>
+                {picked === c.grade ? "判断对了。" : `更建议放进 ${c.grade} 档。`}
+              </strong>{" "}
+              {c.verdict}
+            </p>
+            <p className="rescue-line">现场/后期怎么处理：{c.rescue}</p>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// === 第 5 章：音量刻度 + 9:16 竖屏安全区 + 改片意见生成器 ===
+export function EditToolkit() {
+  const [ver, setVer] = useState("V02");
+  const [tc, setTc] = useState("00:32");
+  const [tag, setTag] = useState("字幕错字");
+  const [note, setNote] = useState("");
+  const [notes, setNotes] = useState<string[]>([
+    "【V01 · 00:18 · 声音问题】主持人说话时背景音乐稍大，建议压到 -24 dB。",
+    "【V01 · 00:46 · 字幕错字】嘉宾头衔按主办方名单核对后改为“副院长”。",
+  ]);
+
+  function addNote() {
+    const clean = note.trim();
+    if (!clean) return;
+    setNotes((list) => [...list, `【${ver} · ${tc || "00:00"} · ${tag}】${clean}`]);
+    setNote("");
+  }
+
+  return (
+    <>
+      <section className="tool-card">
+        <div className="tool-head">
+          <div>
+            <span className="eyebrow">剪辑参照</span>
+            <h3>音量刻度尺 & 9:16 竖屏安全区</h3>
+          </div>
+        </div>
+        <div className="edit-split">
+          <div className="meter-block">
+            <span className="picker-label">常用混音区间（dB）</span>
+            <div className="meter-row">
+              <span>人声 / 采访</span>
+              <div className="meter-track">
+                <i style={{ left: "62%", width: "22%" }} className="m-voice" />
+              </div>
+              <b>-12 ~ -6</b>
+            </div>
+            <div className="meter-row">
+              <span>纯空镜 BGM</span>
+              <div className="meter-track">
+                <i style={{ left: "54%", width: "20%" }} className="m-music" />
+              </div>
+              <b>-14 ~ -10</b>
+            </div>
+            <div className="meter-row">
+              <span>现场环境 / 掌声</span>
+              <div className="meter-track">
+                <i style={{ left: "32%", width: "20%" }} className="m-amb" />
+              </div>
+              <b>-24 ~ -18</b>
+            </div>
+            <div className="meter-row">
+              <span>有人说话时 BGM</span>
+              <div className="meter-track">
+                <i style={{ left: "22%", width: "20%" }} className="m-bed" />
+              </div>
+              <b>-28 ~ -22</b>
+            </div>
+            <div className="meter-scale">
+              <span>-36</span>
+              <span>-24</span>
+              <span>-12</span>
+              <span>0 dB</span>
+            </div>
+          </div>
+
+          <div className="safe-wrap">
+            <span className="picker-label">抖音 / 视频号竖屏避让区</span>
+            <div className="phone-frame" aria-label="9:16 竖屏安全区示意">
+              <div className="safe-top">顶部状态栏</div>
+              <div className="safe-right">
+                <span>赞</span>
+                <span>评</span>
+                <span>转</span>
+              </div>
+              <div className="safe-center">
+                <span>字幕 & 人脸</span>
+                <small>放这里最稳</small>
+              </div>
+              <div className="safe-bottom">账号名 / 文案遮挡区（约 20%）</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="tool-card">
+        <div className="tool-head">
+          <div>
+            <span className="eyebrow">团队沟通</span>
+            <h3>规范改片意见生成器</h3>
+          </div>
+          <CopyButton text={notes.join("\n")} label="复制全部意见" />
+        </div>
+        <div className="form-grid feedback-form">
+          <label>
+            版本
+            <select value={ver} onChange={(e) => setVer(e.target.value)}>
+              <option>V01</option>
+              <option>V02</option>
+              <option>V03</option>
+              <option>V04</option>
+            </select>
+          </label>
+          <label>
+            时间码
+            <input
+              value={tc}
+              placeholder="00:32"
+              onChange={(e) => setTc(e.target.value)}
+            />
+          </label>
+          <label>
+            问题类型
+            <select value={tag} onChange={(e) => setTag(e.target.value)}>
+              <option>字幕错字</option>
+              <option>声音问题</option>
+              <option>画面/节奏</option>
+              <option>色彩不一致</option>
+              <option>隐私/授权</option>
+            </select>
+          </label>
+          <label className="span-2">
+            怎么改（直接写具体做法）
+            <input
+              value={note}
+              placeholder="例如：切掉前 2 秒空等，接后面同学鼓掌镜头"
+              onChange={(e) => setNote(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addNote();
+                }
+              }}
+            />
+          </label>
+          <button type="button" className="btn-primary add-note-btn" onClick={addNote}>
+            添加一条
+          </button>
+        </div>
+        <ul className="note-list">
+          {notes.map((line, i) => (
+            <li key={`${line}-${i}`}>
+              <span>{line}</span>
+              <button
+                type="button"
+                className="link-del"
+                onClick={() => setNotes((list) => list.filter((_, j) => j !== i))}
+              >
+                删
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+}
+
+// === 第 6 章：目录树 + 文件命名生成器 ===
+export function FolderNamingTool() {
+  const [date, setDate] = useState("20261008");
+  const [eventName, setEventName] = useState("艺术展开幕");
+  const [cam, setCam] = useState("A机位");
+  const [ver, setVer] = useState("V01");
+
+  const safeDate = (date || "20261008").replace(/[^\d]/g, "").slice(0, 8) || "20261008";
+  const safeName = (eventName || "校园活动").trim().replace(/\s+/g, "_");
+  const rootDir = `${safeDate}_${safeName}`;
+  const treeText = [
+    `${rootDir}/`,
+    ...folders.map((f) => `├── ${f.name}/`),
+    `│   └── (说明：按活动建一次，旧样片别覆盖)`,
+  ].join("\n");
+
+  const macCmd = `mkdir -p "${rootDir}"/{01_原始素材/{A机位,B机位,航拍,录音},02_工程文件,03_图文与名单,04_音频与音乐,05_交审样片,06_最终成片}`;
+  const winCmd = `mkdir "${rootDir}\\01_原始素材\\A机位","${rootDir}\\01_原始素材\\B机位","${rootDir}\\02_工程文件","${rootDir}\\03_图文与名单","${rootDir}\\04_音频与音乐","${rootDir}\\05_交审样片","${rootDir}\\06_最终成片"`;
+
+  return (
+    <section className="tool-card">
+      <div className="tool-head">
+        <div>
+          <span className="eyebrow">一键生成</span>
+          <h3>标准目录与规范命名工具</h3>
+        </div>
+        <div className="btn-group">
+          <CopyButton text={macCmd} label="复制 Mac 建目录命令" />
+          <CopyButton text={winCmd} label="复制 Win 命令" />
+        </div>
+      </div>
+
+      <div className="form-grid">
+        <label>
+          活动日期（8 位）
+          <input value={date} onChange={(e) => setDate(e.target.value)} />
+        </label>
+        <label>
+          活动简称
+          <input value={eventName} onChange={(e) => setEventName(e.target.value)} />
+        </label>
+        <label>
+          机位
+          <select value={cam} onChange={(e) => setCam(e.target.value)}>
+            <option>A机位</option>
+            <option>B机位</option>
+            <option>航拍</option>
+            <option>录音</option>
+          </select>
+        </label>
+        <label>
+          当前版本
+          <select value={ver} onChange={(e) => setVer(e.target.value)}>
+            <option>V01</option>
+            <option>V02</option>
+            <option>V03</option>
+            <option>V04</option>
+          </select>
+        </label>
+      </div>
+
+      <pre className="code-preview">{treeText}</pre>
+
+      <div className="naming-table">
+        <div>
+          <span>原始素材示例</span>
+          <code>{safeDate}_{safeName}_{cam}_001.MP4</code>
+        </div>
+        <div>
+          <span>交审样片</span>
+          <code>{safeDate}_{safeName}_样片_{ver}.mp4</code>
+        </div>
+        <div>
+          <span>最终发布成片</span>
+          <code>{safeDate}_{safeName}_横屏成片_{ver}.mp4</code>
+        </div>
+        <div className="is-bad-example">
+          <span>千万别这么起名</span>
+          <code>终版_真的不改了最终版2_导出.mp4</code>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// === 第 7 章：平台导出预设表 ===
+export function ExportPresetCard() {
+  const [id, setId] = useState(exportPresets[0].id);
+  const p = exportPresets.find((x) => x.id === id) ?? exportPresets[0];
+
+  return (
+    <section className="tool-card">
+      <div className="tool-head">
+        <div>
+          <span className="eyebrow">导出预设</span>
+          <h3>发哪个平台，直接抄哪一栏</h3>
+        </div>
+      </div>
+      <div className="chip-row">
+        {exportPresets.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={`chip${id === item.id ? " is-active" : ""}`}
+            onClick={() => setId(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+      <dl className="param-grid">
+        <div>
+          <dt>画幅比例</dt>
+          <dd>{p.ratio}</dd>
+        </div>
+        <div>
+          <dt>分辨率</dt>
+          <dd>{p.res}</dd>
+        </div>
+        <div>
+          <dt>帧率</dt>
+          <dd>{p.fps}</dd>
+        </div>
+        <div>
+          <dt>封装与编码</dt>
+          <dd>{p.codec}</dd>
+        </div>
+        <div className="span-2">
+          <dt>建议码率</dt>
+          <dd>{p.bitrate}</dd>
+        </div>
+      </dl>
+      <p className="note-tip">{p.note}</p>
+    </section>
+  );
+}
+
+// === 通用持久化检查表 ===
 export function CheckList({
   title,
   items,
@@ -25,628 +755,156 @@ export function CheckList({
 }) {
   const done = items.filter((_, i) => saved.checks[`${id}-${i}`]).length;
   return (
-    <section className="checklist">
-      <div className="section-label">
-        工作检查表 · {done}/{items.length}
-      </div>
-      <h3>{title}</h3>
-      {items.map((t, i) => (
-        <label key={t}>
-          <input
-            type="checkbox"
-            checked={!!saved.checks[`${id}-${i}`]}
-            onChange={(e) =>
-              update({
-                checks: { ...saved.checks, [`${id}-${i}`]: e.target.checked },
-              })
-            }
-          />
-          <span>{t}</span>
-        </label>
-      ))}
-      <p role="status">
-        {done === items.length
-          ? "已具备提交审核或交付条件。完成检查不等于自动获得学校审核批准。"
-          : "逐项确认实际情况后勾选，记录自动保存在当前浏览器。"}
-      </p>
-    </section>
-  );
-}
-export function Workflow() {
-  const [active, setActive] = useState(0);
-  const w = workflow[active];
-  return (
-    <section className="lab">
-      <div className="section-label">交互练习 01 / 制作流程</div>
-      <h3>每一步，都有完成标准。</h3>
-      <div className="workflow">
-        {workflow.map((x, i) => (
-          <button
-            key={x[0]}
-            aria-pressed={active === i}
-            onClick={() => setActive(i)}
-          >
-            <small>0{i + 1}</small>
-            {x[0]}
-          </button>
-        ))}
-      </div>
-      <div className="flow-detail" aria-live="polite">
-        <b>{w[0]}</b>
-        <dl>
-          {["负责人员", "具体操作", "常见错误", "完成标准"].map((l, i) => (
-            <div key={l}>
-              <dt>{l}</dt>
-              <dd>{w[i + 1]}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </section>
-  );
-}
-export function Scene({
-  kind = "hall",
-  zoom = 1,
-}: {
-  kind?: string;
-  zoom?: number;
-}) {
-  return (
-    <svg
-      viewBox="0 0 800 440"
-      role="img"
-      aria-label="虚构校园活动矢量教学场景"
-      className={`scene scene-${kind}`}
-    >
-      <rect width="800" height="440" fill="#bed3ef" />
-      <path d="M0 0H800V280H0Z" fill="#edf4fd" />
-      <path d="M0 280H800V440H0Z" fill="#87a9d2" />
-      <g
-        style={{
-          transform: `translate(${400 - 400 * zoom}px,${260 - 260 * zoom}px) scale(${zoom})`,
-          transformOrigin: "0 0",
-          transition: "transform .5s ease",
-        }}
-      >
-        <path d="M80 70H720V265H80Z" fill="#ffffff" />
-        <path d="M112 100H688V177H112Z" fill="#245dbe" />
-        <text x="400" y="148" textAnchor="middle" fill="#fff9ee" fontSize="26">
-          校园艺术展 · 开幕现场
-        </text>
-        <path d="M100 265H700V299H100Z" fill="#4d72a5" />
-        {!["audience", "stage", "service", "hands"].includes(kind) &&
-          [220, 400, 580].map((x, i) => (
-            <g key={x}>
-              <circle cx={x} cy={207} r="25" fill="#d0aa87" />
-              <path
-                d={`M${x - 32} 240Q${x} 220 ${x + 32} 240L${x + 43} 324H${x - 43}Z`}
-                fill={i === 1 ? "#24496f" : "#5f88bc"}
-              />
-              <path
-                d={`M${x - 22} 323V388M${x + 22} 323V388`}
-                stroke="#24496f"
-                strokeWidth="18"
-              />
-            </g>
-          ))}
-        {kind === "audience" && (
-          <g>
-            {[170, 320, 470, 620].map((x, i) => (
-              <g key={x}>
-                <circle cx={x} cy={235 + (i % 2) * 15} r="27" fill="#c69c7a" />
-                <path
-                  d={`M${x - 40} 360V290Q${x} 250 ${x + 40} 290V360`}
-                  fill={i % 2 ? "#526f68" : "#777560"}
-                />
-                <path
-                  d={`M${x - 45} 365H${x + 45}V410H${x - 45}Z`}
-                  fill="#383f39"
-                />
-              </g>
-            ))}
-          </g>
-        )}
-        {kind === "stage" && (
-          <g>
-            <path d="M80 180H720V300H80Z" fill="#324c48" />
-            {[180, 290, 400, 510, 620].map((x) => (
-              <g key={x}>
-                <circle cx={x} cy={220} r="18" fill="#cfab8e" />
-                <path d={`M${x} 242L${x - 26} 320H${x + 26}Z`} fill="#bc5849" />
-                <path
-                  d={`M${x} 260L${x - 40} 235M${x} 260L${x + 40} 235`}
-                  stroke="#cfab8e"
-                  strokeWidth="10"
-                />
-              </g>
-            ))}
-          </g>
-        )}
-        {(kind === "hands" || kind === "service") && (
-          <g>
-            <circle cx="330" cy="210" r="28" fill="#c69c7a" />
-            <circle cx="480" cy="210" r="28" fill="#c69c7a" />
-            <path d="M300 240H360L375 360H285Z" fill="#40584f" />
-            <path d="M450 240H510L525 360H435Z" fill="#7b8b6d" />
-            <path
-              d="M350 260L405 295L465 260"
-              stroke="#c69c7a"
-              strokeWidth="15"
-              fill="none"
-            />
-            {kind === "service" && (
-              <rect x="375" y="285" width="60" height="55" fill="#b79763" />
-            )}
-          </g>
-        )}
-        <rect x="315" y="273" width="170" height="15" fill="#c8b288" />
-        {kind === "reveal" && (
-          <path d="M120 165Q170 120 200 270L120 285Z" fill="#1559d6" />
-        )}
-        {kind === "screen" && (
-          <rect x="105" y="180" width="120" height="70" fill="#eee" />
-        )}
-        {kind === "block" && (
-          <>
-            <circle cx="420" cy="260" r="75" fill="#303a35" />
-            <path d="M300 440V340Q420 270 540 340V440" fill="#303a35" />
-          </>
-        )}
-        {kind === "caption" && (
-          <rect x="190" y="335" width="420" height="45" fill="#eee" />
-        )}
-      </g>
-      <path
-        d="M25 65V25H65M735 25H775V65M25 375V415H65M735 415H775V375"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="2"
-      />
-      <circle cx="745" cy="55" r="6" fill="#1559d6" />
-    </svg>
-  );
-}
-export function Camera() {
-  const [device, D] = useState("大疆 Pocket 系列");
-  const [resolution, R] = useState("4K");
-  const [fps, F] = useState("30");
-  const [shutter, S] = useState("60");
-  const [iso, I] = useState(400);
-  const [wb, W] = useState("固定 5600K");
-  const [color, C] = useState("Log");
-  const [sharp, H] = useState("-1");
-  const [compare, B] = useState(50);
-  const dji = device.startsWith("大疆");
-  const warnings = [
-    resolution !== "4K" && "当前分辨率低于常规 4K 基准，裁切和稳定余量较少。",
-    fps !== "30" &&
-      "60fps 可用于慢动作，非默认设置；确认快门、灯光和后期解释。",
-    Number(shutter) !== Number(fps) * 2 &&
-      "快门偏离约帧率两倍倒数，检查运动模糊；频闪场景允许测试例外。",
-    wb === "自动" && "自动白平衡可能漂移，多机位建议固定并对照。",
-    iso >= 3200 && "ISO 较高，回看暗部噪点；可接受范围需按型号测试。",
-    color === "HLG" && "HLG 需要明确 HDR 链路或正确的 SDR 转换。",
-    color === "标准" && "标准色彩适用于没有可靠 Log 工作流时；确认多机位一致。",
-    dji &&
-      sharp !== "-1" &&
-      sharp !== "不支持" &&
-      "支持锐化调节的大疆设备建议设为 -1。",
-  ].filter(Boolean);
-  const fields: [string, string, (v: string) => void, string[]][] = [
-    [
-      "设备类别",
-      device,
-      D,
-      [
-        "大疆 Pocket 系列",
-        "大疆 Action 系列",
-        "大疆无人机",
-        "松下相机",
-        "索尼相机",
-        "普通智能手机",
-      ],
-    ],
-    ["分辨率", resolution, R, ["4K", "1080P"]],
-    ["帧率", fps, F, ["30", "60"]],
-    ["快门速度", shutter, S, ["30", "50", "60", "100", "120", "250"]],
-    ["白平衡", wb, W, ["固定 5600K", "固定 3200K", "自动"]],
-    ["色彩模式", color, C, ["Log", "标准", "HLG"]],
-    ["锐化", sharp, H, ["-1", "0", "1", "不支持"]],
-  ];
-  return (
-    <>
-      <section className="lab camera">
-        <div className="section-label">交互练习 02 / 参数实验室</div>
-        <h3>改变一个参数，观察一个影响。</h3>
-        <div className="camera-layout">
-          <div className="viewfinder">
-            <Scene />
-            <div className="view-data">
-              {resolution} · {fps}fps · 1/{shutter} 秒<br />
-              ISO {iso} · {wb} · {color}
-            </div>
-            <p>构图示意。画面不模拟实际曝光或品牌画质。</p>
-          </div>
-          <div className="controls">
-            {fields.map(([label, val, set, opts]) => (
-              <label key={label}>
-                {label}
-                <select value={val} onChange={(e) => set(e.target.value)}>
-                  {opts.map((o) => (
-                    <option key={o} value={o}>
-                      {label === "快门速度"
-                        ? `1/${o} 秒`
-                        : label === "帧率"
-                          ? `${o}fps`
-                          : o}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ))}
-            <label>
-              ISO <output>{iso}</output>
-              <input
-                type="range"
-                min="100"
-                max="6400"
-                step="100"
-                value={iso}
-                onChange={(e) => I(+e.target.value)}
-              />
-            </label>
-          </div>
+    <section className="tool-card">
+      <div className="tool-head">
+        <div>
+          <span className="eyebrow">
+            自查清单 · {done}/{items.length}
+          </span>
+          <h3>{title}</h3>
         </div>
-        <p className="capability">
-          {device}：
-          {dji
-            ? "分辨率、Log 类型及锐化选项依型号和固件而异。无人机还须核实许可与飞行限制。"
-            : device === "普通智能手机"
-              ? "原生应用可能无法锁定快门、白平衡或使用 Log；取决于型号与拍摄应用，优先保证稳定与清晰。"
-              : "Log、基础 ISO、位深及追焦能力依型号与模式而异。"}{" "}
-          此处为条件式方案模拟，操作前须在实际设备确认支持情况。
-        </p>
-        <div className="feedback" aria-live="polite">
-          <b>
-            {warnings.length
-              ? "需要核对以下设置"
-              : "符合常规拍摄建议（以设备支持及现场测试为前提）"}
-          </b>
-          <ul>
-            {warnings.map((w) => (
-              <li key={String(w)}>{w}</li>
-            ))}
-          </ul>
-          {color === "Log" && (
-            <p>确认曝光与官方匹配转换；不要直接交付 Log 灰片。</p>
+        {done > 0 && (
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() => {
+              const next = { ...saved.checks };
+              items.forEach((_, i) => delete next[`${id}-${i}`]);
+              update({ checks: next });
+            }}
+          >
+            清空勾选
+          </button>
+        )}
+      </div>
+      <div className="check-list">
+        {items.map((text, i) => {
+          const key = `${id}-${i}`;
+          const checked = !!saved.checks[key];
+          return (
+            <label key={key} className={checked ? "is-done" : ""}>
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={(e) =>
+                  update({ checks: { ...saved.checks, [key]: e.target.checked } })
+                }
+              />
+              <span>{text}</span>
+            </label>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+// === 第 8 章：8 道真实踩坑自测 ===
+export function PracticalQuiz({
+  saved,
+  update,
+  onJumpChapter,
+}: {
+  saved: Saved;
+  update: (s: Partial<Saved>) => void;
+  onJumpChapter: (index: number) => void;
+}) {
+  const answered = quizQuestions.filter((_, i) => saved.answers[i] !== undefined).length;
+  const correct = quizQuestions.filter((q, i) => saved.answers[i] === q.correct).length;
+
+  return (
+    <section className="tool-card">
+      <div className="tool-head">
+        <div>
+          <span className="eyebrow">
+            实战自测 · 已答 {answered}/{quizQuestions.length}
+            {saved.submitted ? ` · 答对 ${correct}/${quizQuestions.length}` : ""}
+          </span>
+          <h3>8 道现场真会遇到的坑</h3>
+        </div>
+        <div className="btn-group">
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() => window.print()}
+          >
+            打印手卡
+          </button>
+          {saved.submitted && (
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={() => update({ answers: {}, submitted: false })}
+            >
+              重新作答
+            </button>
           )}
         </div>
-      </section>
-      <section className="lab">
-        <div className="section-label">色彩还原 / 拖动比较</div>
-        <h3>灰，不是最终的颜色。</h3>
-        <div className="compare">
-          <Scene />
-          <div
-            className="log-layer"
-            style={{ clipPath: `inset(0 ${100 - compare}% 0 0)` }}
-          >
-            <Scene />
-          </div>
-          <div className="compare-line" style={{ left: `${compare}%` }} />
-          <span className="compare-left">未还原示意</span>
-          <span className="compare-right">还原后示意</span>
-        </div>
-        <label className="range-label">
-          对比位置 <output>{compare}%</output>
-          <input
-            aria-label="色彩还原对比位置"
-            type="range"
-            value={compare}
-            onChange={(e) => B(+e.target.value)}
-          />
-        </label>
-        <p className="caption">
-          教学示意，不代表任何具体品牌实际画质测试；此处使用矢量场景模拟对比，不是实际
-          Log 转换。
-        </p>
-      </section>
-    </>
-  );
-}
-export function Shots() {
-  const [shot, set] = useState(0);
-  const names = ["全景", "中景", "近景", "特写", "反应镜头"];
-  const notes = [
-    "交代环境与人物关系。先让观众知道事件发生在哪里。",
-    "交代行为。保留人物与动作对象，适合签约、交接等过程。",
-    "突出人物。观察表情与发言，注意头顶与视线空间。",
-    "强调细节。作品、证书或动作细节不能替代完整事件。",
-    "建立叙事关系。此处切换到观众示意，实际须来自同一真实情境。",
-  ];
-  return (
-    <section className="lab">
-      <div className="section-label">交互练习 03 / 镜头语言</div>
-      <h3>同一个现场，不同的信息。</h3>
-      <div className="tabs">
-        {names.map((n, i) => (
-          <button key={n} aria-pressed={i === shot} onClick={() => set(i)}>
-            {n}
-          </button>
-        ))}
       </div>
-      <div className="shot-frame">
-        <Scene
-          kind={shot === 4 ? "audience" : "hall"}
-          zoom={[1, 1.6, 2.5, 4, 1.6][shot]}
-        />
-        {shot === 4 && (
-          <div className="reaction-label">同场观众反应 · 示意</div>
-        )}
-      </div>
-      <p aria-live="polite">
-        <b>{names[shot]}：</b>
-        {notes[shot]}
-      </p>
-    </section>
-  );
-}
-export function Rating({
-  saved,
-  update,
-}: {
-  saved: Saved;
-  update: (s: Partial<Saved>) => void;
-}) {
-  const [index, set] = useState(0);
-  const c = cases[index];
-  const answer = saved.ratings[index];
-  return (
-    <section className="lab rating">
-      <div className="section-label">交互练习 04 / 素材筛选训练 · 12 例</div>
-      <h3>先做判断，再看依据。</h3>
-      <div className="case-nav">
-        {cases.map((_, i) => (
-          <button
-            key={i}
-            aria-label={`案例 ${i + 1}`}
-            aria-current={index === i ? "step" : undefined}
-            onClick={() => set(i)}
-          >
-            {String(i + 1).padStart(2, "0")}
-            {saved.ratings[i] && " ·"}
-          </button>
-        ))}
-      </div>
-      <div className="case-layout">
-        <div>
-          <Scene kind={c.visual} />
-          <p className="caption">
-            虚构矢量场景；情境细节以右侧文字为准，不涉及真实人物。
-          </p>
-        </div>
-        <div>
-          <h4>{c.title}</h4>
-          <dl>
-            {[
-              ["场景", c.scene],
-              ["画质", c.quality],
-              ["人物", c.person],
-              ["价值", c.value],
-              ["问题", c.issue],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
+
+      <div className="quiz-list">
+        {quizQuestions.map((item, i) => {
+          const picked = saved.answers[i];
+          const showResult = saved.submitted;
+          const isOk = picked === item.correct;
+          return (
+            <div key={item.q} className="quiz-item">
+              <p className="quiz-q">
+                <span>0{i + 1}</span>
+                {item.q}
+              </p>
+              <div className="quiz-opts">
+                {item.options.map((opt, j) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    className={`quiz-opt${picked === j ? " is-picked" : ""}${
+                      showResult && j === item.correct
+                        ? " is-right"
+                        : showResult && picked === j && j !== item.correct
+                          ? " is-wrong"
+                          : ""
+                    }`}
+                    onClick={() =>
+                      update({ answers: { ...saved.answers, [i]: j } })
+                    }
+                  >
+                    {opt}
+                  </button>
+                ))}
               </div>
-            ))}
-          </dl>
-        </div>
-      </div>
-      <div className="grade-buttons">
-        {["A", "B", "C", "X"].map((g, i) => (
-          <button
-            key={g}
-            aria-pressed={answer === g}
-            onClick={() =>
-              update({ ratings: { ...saved.ratings, [index]: g } })
-            }
-          >
-            <b>{g}</b>
-            {["优先使用", "补充使用", "原则不用", "禁止公开"][i]}
-          </button>
-        ))}
-      </div>
-      {answer && (
-        <div className="feedback" role="status">
-          <b>
-            {answer === c.grade ? "判断一致" : "请复盘判断"} · 推荐评级{" "}
-            {c.grade}
-          </b>
-          <p>依据：{c.reason}</p>
-          <p>风险：{c.risk}</p>
-          <p>建议：{c.action}</p>
-        </div>
-      )}
-      <div className="split-actions">
-        <span>已完成 {Object.keys(saved.ratings).length} / 12</span>
-        <button onClick={() => set((index + 1) % 12)}>下一个案例 →</button>
-      </div>
-    </section>
-  );
-}
-export function Timeline() {
-  const [mode, set] = useState(0);
-  const [clip, select] = useState(0);
-  const [play, P] = useState(0);
-  const names = ["粗剪", "精剪", "J-cut", "L-cut", "音频淡入淡出", "字幕位置"];
-  const notes = [
-    "先确认背景、行动、结果的结构，保留完整关键动作。",
-    "压缩无效停顿，保留语意和动作连续；示意片段缩短。",
-    "下一镜头的声音先进入，画面随后切换。",
-    "上一镜头声音延续到下一镜头画面。",
-    "用短淡入淡出缓和声音衔接，避免突兀和爆音。",
-    "字幕留在安全区域内，避开平台界面和边缘裁切。",
-  ];
-  return (
-    <section className="lab timeline">
-      <div className="section-label">交互练习 05 / 剪辑时间线</div>
-      <h3>切点，也是一种表达。</h3>
-      <div className="tabs">
-        {names.map((n, i) => (
-          <button aria-pressed={mode === i} onClick={() => set(i)} key={n}>
-            {n}
-          </button>
-        ))}
-      </div>
-      <div className="timeline-preview">
-        <Scene kind={["hall", "reveal", "service"][clip]} />
-        <div className={mode === 5 ? "subtitle safe" : "subtitle"}>
-          {["交代活动背景", "记录关键行动", "呈现交流与成果"][clip]}
-        </div>
-      </div>
-      <div className="ruler">
-        00:00 <span>00:10</span> <span>00:20</span> 00:30
-      </div>
-      <div className="track-wrap">
-        <div className="playhead" style={{ left: `${12 + play * 0.87}%` }} />
-        {["视频", "音频", "字幕"].map((n, row) => (
-          <div className={`track track-${row}`} key={n}>
-            <span>{n}</span>
-            <div>
-              {["背景", "揭牌", "交流"].map((t, i) => (
-                <button
-                  key={t}
-                  aria-pressed={clip === i}
-                  className={`${clip === i ? "selected" : ""} ${mode === 4 && row === 1 ? "fade" : ""}`}
-                  style={{
-                    flex: mode === 1 ? [1, 1.4, 1][i] : 1,
-                    transform:
-                      row === 1 && mode === 2
-                        ? `translateX(-${i * 12}px)`
-                        : row === 1 && mode === 3
-                          ? `translateX(${i * 12}px)`
-                          : "none",
-                  }}
-                  onClick={() => {
-                    select(i);
-                    P(i * 33);
-                  }}
-                >
-                  {row === 0
-                    ? t
-                    : row === 1
-                      ? ["环境声", "揭牌同期声", "交流同期声"][i]
-                      : `${t}字幕`}
-                </button>
-              ))}
+              {showResult && (
+                <p className={`quiz-why${isOk ? " is-ok" : " is-warn"}`}>
+                  <strong>{isOk ? "答对了。" : "选偏了。"}</strong>
+                  {item.why}{" "}
+                  <button
+                    type="button"
+                    className="inline-link"
+                    onClick={() => onJumpChapter(item.chapter - 1)}
+                  >
+                    回第 {item.chapter} 章看一眼
+                  </button>
+                </p>
+              )}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
-      <label className="range-label">
-        查看时间点 <output>{Math.round(play * 0.3)} 秒</output>
-        <input
-          type="range"
-          value={play}
-          onChange={(e) => {
-            P(+e.target.value);
-            select(Math.min(2, Math.floor(+e.target.value / 34)));
-          }}
-        />
-      </label>
-      <p aria-live="polite">
-        <b>{names[mode]}：</b>
-        {notes[mode]}
-      </p>
-      <p className="caption">
-        教学模型，仅模拟轨道关系与切点，不包含音视频播放或实际文件剪辑。
-      </p>
-    </section>
-  );
-}
-export function Files({
-  saved,
-  update,
-}: {
-  saved: Saved;
-  update: (s: Partial<Saved>) => void;
-}) {
-  const [index, set] = useState(0);
-  const [folder, F] = useState(0);
-  const [name, N] = useState("");
-  const [message, M] = useState("");
-  const t = fileTasks[index];
-  function submit() {
-    const ok = folder === t.folder && name.trim() === t.name;
-    M(
-      ok
-        ? "整理正确。" + t.tip
-        : `请复查：应放入 ${folders[t.folder]}，规范命名为 ${t.name}。${t.tip}`,
-    );
-    if (ok) update({ files: { ...saved.files, [index]: true } });
-  }
-  return (
-    <section className="lab">
-      <div className="section-label">交互练习 06 / 文件整理</div>
-      <h3>一次准确的交接，从命名开始。</h3>
-      <div className="file-explorer">
-        <aside>
-          <b>20261008_校园活动</b>
-          {folders.map((f, i) => (
-            <button aria-pressed={folder === i} key={f} onClick={() => F(i)}>
-              ▱ {f}
-            </button>
-          ))}
-        </aside>
-        <div>
-          <label>
-            选择待整理文件
-            <select
-              value={index}
-              onChange={(e) => {
-                set(+e.target.value);
-                N("");
-                M("");
-              }}
-            >
-              {fileTasks.map((f, i) => (
-                <option key={f.source} value={i}>
-                  {f.source}
-                  {saved.files[i] ? " · 已完成" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
-          <p>目标文件夹：{folders[folder]}</p>
-          <label>
-            规范文件名
-            <input
-              value={name}
-              placeholder="输入完整文件名"
-              onChange={(e) => N(e.target.value)}
-            />
-          </label>
-          <p className="caption">
-            练习采用固定活动“校园活动”。原始素材使用日期 20261008、A机位、序号
-            001；审核第一次交审为 V01，工程为
-            V02。非视频文件保留对应扩展名；工程本练习不加扩展名。
-          </p>
-          <button className="primary" onClick={submit}>
-            检查并归档
-          </button>
-          <p role="status">{message}</p>
-          <details>
-            <summary>查看命名示例</summary>
-            <code>{t.name}</code>
-          </details>
-        </div>
+
+      <div className="quiz-foot">
+        <button
+          type="button"
+          className="btn-primary"
+          disabled={answered < quizQuestions.length}
+          onClick={() => update({ submitted: true })}
+        >
+          {answered < quizQuestions.length
+            ? `还有 ${quizQuestions.length - answered} 题没选`
+            : saved.submitted
+              ? `已完成（${correct}/${quizQuestions.length}）`
+              : "提交看解析"}
+        </button>
       </div>
-      <p>
-        已正确整理 {Object.keys(saved.files).length} / {fileTasks.length}{" "}
-        项。识别错误：FINAL2 不表示通过审核，应恢复递增版本并重新确认。
-      </p>
     </section>
   );
 }
