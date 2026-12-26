@@ -1,44 +1,7 @@
 import { useEffect, useRef } from "react";
 
-// One soft tint per visit. Keep the original blue as the mixing base.
-// Each row has four light stops followed by the matching four dark stops.
-const tonesForEntry = (() => {
-  const blue = [0x96cfff, 0x438efe, 0x86baff, 0x80ebff, 0x265abc, 0x235deb, 0x3977ea, 0x29bce6];
-  const swatches = [
-    [0xa0d5ff, 0x509bfa, 0x8ac4ff, 0x86e4ff, 0x285dbc, 0x2668eb, 0x4181e9, 0x40b8ef],
-    [0x98d8fa, 0x369ff0, 0x81cdfb, 0x89ebf6, 0x2262b6, 0x1972df, 0x3287de, 0x27c3da],
-    [0xb4c9ff, 0x7287fa, 0xa2b1fc, 0x9ddaff, 0x394eb3, 0x485de4, 0x6375e7, 0x60b1ee],
-    [0xa5cfff, 0x548af8, 0xadaffa, 0xc0cbff, 0x3255b9, 0x365ce4, 0x706be4, 0x87a6ee],
-  ];
-  let pick = Math.floor(Math.random() * swatches.length);
-  try {
-    const key = 'silkTone:' + location.pathname;
-    if (sessionStorage.getItem(key) === String(pick))
-      pick = (pick + 1 + Math.floor(Math.random() * (swatches.length - 1))) % swatches.length;
-    sessionStorage.setItem(key, String(pick));
-  } catch { /* Storage is optional. */ }
-  const weight = .55 + Math.random() * .32;
-  // Start on the first hero paint, not while the opening scenes are visible.
-  let start = -1;
-  let finished = false;
-  const original = blue.map(color => '#' + color.toString(16).padStart(6, '0'));
-  return (quiet: boolean) => {
-    if (finished || quiet) return original;
-    const now = performance.now();
-    if (start < 0) start = now;
-    const progress = Math.min(1, (now - start) / 15000);
-    if (progress === 1) {
-      finished = true;
-      return original;
-    }
-    const mix = weight * (1 - progress * progress * (3 - 2 * progress));
-    return blue.map((base, i) => '#' + [16, 8, 0].map(shift => {
-      const a = (base >> shift) & 255;
-      const b = (swatches[pick][i] >> shift) & 255;
-      return Math.round(a + (b - a) * mix).toString(16).padStart(2, '0');
-    }).join(''));
-  };
-})();
+// Original four light stops, followed by their dark counterparts.
+const silkTones = ['#96cfff','#438efe','#86baff','#80ebff','#265abc','#235deb','#3977ea','#29bce6'];
 
 type SilkCanvasProps = {
   dark: boolean;
@@ -150,7 +113,6 @@ export function SilkCanvas({ dark, className }: SilkCanvasProps) {
         halo(gx, gy, gw, gh, color, rot);
       };
 
-      const silkTones = tonesForEntry(reduce.matches);
       const tone = night ? 4 : 0;
       const cyan = silkTones[tone + 3] + (night ? "8f" : "a8");
       const ay = h * (0.18 + 0.04 * Math.cos(0.7 * t)) + py + 44;

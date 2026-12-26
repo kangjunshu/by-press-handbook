@@ -1,19 +1,12 @@
-@font-face {
-  font-family: "DM";
-  src: url("./assets/fonts/dm-sans.woff") format("woff");
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Tall";
-  src: url("./assets/fonts/tall.woff") format("woff");
-  font-display: swap;
-}
-
+/* Alibaba PuHuiTi 3.0, local page glyph subsets. Source: www.alibabafonts.com */
+@font-face{font-family:PuHui;src:url("/fonts/puhui-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:PuHui;src:url("/fonts/puhui-500.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:PuHui;src:url("/fonts/puhui-600.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:PuHui;src:url("/fonts/puhui-700.woff2") format("woff2");font-weight:700;font-display:swap}
 :root {
   --cjk: -apple-system, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  --font-ui: "DM", var(--cjk);
-  --font-brand: "Tall", "DM", sans-serif;
+  --font-ui: PuHui, var(--cjk);
+  --font-brand: PuHui, var(--cjk);
   --paper: #ffffff;
   --ink: #11161d;
   --muted: #636c78;
@@ -152,7 +145,7 @@ select:focus-visible {
 }
 
 .mono {
-  font-family: "DM", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: PuHui, ui-monospace, SFMono-Regular, Menlo, monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -389,7 +382,7 @@ select:focus-visible {
 }
 
 .veil-links .idx {
-  font: 400 14px/1 "DM", sans-serif;
+  font: 400 14px/1 PuHui, sans-serif;
   color: var(--muted);
   margin-right: 12px;
   font-variant-numeric: tabular-nums;
@@ -624,7 +617,7 @@ select:focus-visible {
 .section-head small {
   margin-left: auto;
   color: var(--muted);
-  font: 400 12.5px/1 "DM", sans-serif;
+  font: 400 12.5px/1 PuHui, sans-serif;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -658,7 +651,7 @@ select:focus-visible {
 }
 
 .chapter-row .num {
-  font: 400 13.5px/1 "DM", sans-serif;
+  font: 400 13.5px/1 PuHui, sans-serif;
   color: var(--muted);
   width: 24px;
   flex: none;
@@ -913,7 +906,7 @@ select:focus-visible {
 }
 
 .chapter-head-num {
-  font: 400 13px/1 "DM", sans-serif;
+  font: 400 13px/1 PuHui, sans-serif;
   letter-spacing: 0.14em;
   color: var(--accent);
   text-transform: uppercase;
@@ -1201,7 +1194,7 @@ select:focus-visible {
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 15px 17px;
-  font: 400 13px/1.75 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font: 400 13px/1.75 PuHui, ui-monospace, SFMono-Regular, Menlo, monospace;
   white-space: pre-wrap;
   overflow-x: auto;
   color: var(--ink);
@@ -1643,7 +1636,7 @@ select:focus-visible {
 }
 
 .naming-table code {
-  font: 400 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font: 400 12.5px/1.4 PuHui, ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .naming-table .is-bad-example {
@@ -1673,7 +1666,7 @@ select:focus-visible {
 }
 
 .quiz-q span {
-  font-family: "DM", sans-serif;
+  font-family: PuHui, sans-serif;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
@@ -1824,7 +1817,7 @@ select:focus-visible {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   color: #f3f6fb;
-  font: 400 12px/1.2 "DM", var(--cjk);
+  font: 400 12px/1.2 PuHui, var(--cjk);
   border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
@@ -2055,7 +2048,7 @@ select:focus-visible {
   grid-template-columns: 24px 1fr 56px;
   gap: 10px;
   align-items: center;
-  font: 400 12px/1 "DM", ui-monospace, monospace;
+  font: 400 12px/1 PuHui, ui-monospace, monospace;
 }
 
 .meter-leds {
@@ -2166,7 +2159,7 @@ select:focus-visible {
 }
 
 .tl-lbl {
-  font: 500 11px/1 "DM", ui-monospace, monospace;
+  font: 500 11px/1 PuHui, ui-monospace, monospace;
   color: #94a3b8;
 }
 
@@ -2359,7 +2352,7 @@ select:focus-visible {
 
 .ppt-eyebrow {
   display: block;
-  font: 400 12.5px/1 "DM", var(--cjk);
+  font: 400 12.5px/1 PuHui, var(--cjk);
   letter-spacing: 0.14em;
   color: var(--blue);
   margin-bottom: 12px;
@@ -2421,7 +2414,7 @@ select:focus-visible {
   background: rgba(9, 11, 16, 0.66);
   backdrop-filter: blur(10px);
   color: #f8fafc;
-  font: 400 12.5px/1.2 "DM", ui-monospace, monospace;
+  font: 400 12.5px/1.2 PuHui, ui-monospace, monospace;
 }
 
 .ppt-compare-grid {
@@ -2540,7 +2533,7 @@ select:focus-visible {
 
 .ppt-dock .ppt-counter {
   padding: 0 10px;
-  font: 400 13px/1 "DM", ui-monospace, monospace;
+  font: 400 13px/1 PuHui, ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
   opacity: 0.85;
   white-space: nowrap;
@@ -2595,7 +2588,7 @@ select:focus-visible {
 
 .ppt-ov-item small {
   display: block;
-  font: 400 11.5px/1 "DM", sans-serif;
+  font: 400 11.5px/1 PuHui, sans-serif;
   color: var(--blue);
   margin-bottom: 7px;
 }
@@ -2872,7 +2865,7 @@ select:focus-visible {
   display: flex;
   justify-content: space-between;
   padding: 8px 6px 14px;
-  font: 400 11.5px/1 "DM", ui-monospace, monospace;
+  font: 400 11.5px/1 PuHui, ui-monospace, monospace;
   color: var(--muted);
   border-bottom: 2px solid var(--line);
 }
@@ -3552,7 +3545,7 @@ select:focus-visible {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font: 500 12px/1 "DM", sans-serif;
+  font: 500 12px/1 PuHui, sans-serif;
   background: var(--paper);
   border: 1px solid var(--line);
   color: var(--accent);
@@ -3655,7 +3648,7 @@ select:focus-visible {
   background: #0d1016;
   color: #f1f5f9;
   padding: 14px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: PuHui, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 .s5m2-lcd-screen {
@@ -3795,7 +3788,7 @@ select:focus-visible {
 
 .node-btn small {
   display: block;
-  font: 500 11px/1 "DM", sans-serif;
+  font: 500 11px/1 PuHui, sans-serif;
   color: var(--muted);
   margin-bottom: 4px;
 }
@@ -3838,7 +3831,7 @@ select:focus-visible {
 
 .pr-keycap kbd {
   display: inline-block;
-  font: 600 12.5px/1 ui-monospace, SFMono-Regular, monospace;
+  font: 600 12.5px/1 PuHui, ui-monospace, SFMono-Regular, monospace;
   color: var(--ink);
   margin-bottom: 4px;
 }
@@ -3915,7 +3908,7 @@ select:focus-visible {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  font: 500 11px/1.2 ui-monospace, SFMono-Regular, monospace;
+  font: 500 11px/1.2 PuHui, ui-monospace, SFMono-Regular, monospace;
   color: #f8fafc;
 }
 
