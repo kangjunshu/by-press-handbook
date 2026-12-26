@@ -497,7 +497,7 @@ export default function App() {
             <div className="hero-inner">
               <h1 className="hero-title"><em>BY PRESS</em> 培训手册</h1>
               <p className="hero-lead">
-                十五节从现场踩坑里写出来的实操课，涵盖松下 S5M2 M 档、稳定器防摔、航拍与穿越机、大疆麦收音、剪映 AU、达芬奇、PR 和 OBS 直播推流。
+                从开机前到交片，把校园拍摄和后期里用得上的规矩，一条条写清楚。
               </p>
               <div className="hero-actions">
                 <button type="button" className="btn-primary" onClick={() => goChapter(saved.last || 0)}>
@@ -577,7 +577,7 @@ export default function App() {
                 <div>
                   <strong>全屏 PPT 教学模式</strong>
                   <p>
-                    方便线下开会投屏。支持键盘翻页、总览网格（G）、深浅切换（T），并可在幻灯片里直接点开频闪、布光、DJI Fly 和校徽规范演示。
+                    开会投屏时直接放映，键盘翻页，按 G 看总览，按 T 切深浅，演示也能在页内点开。
                   </p>
                 </div>
                 <span className="ppt-pill">

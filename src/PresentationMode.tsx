@@ -25,7 +25,7 @@ type Slide =
   | { kind: "demo"; chapter: number; eyebrow: string; title: string; demo: "flicker" | "log" | "axis" | "lighting" | "aerial" | "packaging" | "jcut" | "davinci" | "obs" };
 
 export const pptSlides: Slide[] = [
-  { kind: "cover", chapter: 0, num: "BY PRESS", title: "记者团视频培训课", subtitle: "十五节实操课，涵盖拍摄、航拍、包装、剪映、达芬奇、PR 与 OBS 直播。" },
+  { kind: "cover", chapter: 0, num: "BY PRESS", title: "记者团视频培训课", subtitle: "从开机前到交片，校园拍摄与后期的基础规矩。" },
   // 01
   { kind: "cover", chapter: 1, num: "01", title: "接任务与电源纪律", subtitle: "出发前问清五件事，确认电池和高速卡都备足。" },
   {
