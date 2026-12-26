@@ -83,6 +83,7 @@ html {
   background: var(--paper);
   color: var(--ink);
   scroll-behavior: smooth;
+  overscroll-behavior-y: none;
   scrollbar-width: none;
 }
 
@@ -96,6 +97,7 @@ body {
   font: 400 16px/1.8 var(--font-ui);
   font-synthesis: none;
   overflow-x: clip;
+  overscroll-behavior-y: none;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -169,17 +171,20 @@ select:focus-visible {
   z-index: -1;
   pointer-events: none;
   opacity: 0;
+  visibility: hidden;
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--paper) 18%, transparent) 0%,
     transparent 100%
   );
-  transition: opacity 0.35s ease;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
 }
 
 .site-header.is-scrolled .nav-blur,
 .site-header.is-solid .nav-blur {
   opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s ease, visibility 0s;
 }
 
 .nav-blur i {
@@ -453,7 +458,7 @@ select:focus-visible {
 
 .hero-stage {
   position: relative;
-  min-height: clamp(460px, 72svh, 660px);
+  min-height: clamp(540px, 84svh, 760px);
   display: flex;
   align-items: center;
   overflow: visible;
@@ -461,9 +466,9 @@ select:focus-visible {
 
 .hero-silk {
   position: absolute;
-  inset: -84px 0 0 0;
+  inset: -160px 0 0 0;
   width: 100%;
-  height: calc(100% + 84px);
+  height: calc(100% + 160px);
   pointer-events: none;
   z-index: 0;
   mask-image: linear-gradient(#000 58%, transparent 96%);
@@ -475,7 +480,7 @@ select:focus-visible {
   z-index: 1;
   width: var(--col);
   margin-inline: auto;
-  padding: 40px 0 48px;
+  padding: 56px 0 64px;
 }
 
 .hero-kicker {
@@ -515,9 +520,9 @@ select:focus-visible {
 
 .hero-lead {
   max-width: 560px;
-  margin-top: 20px;
+  margin-top: 24px;
   font-size: clamp(16px, 1.8vw, 19px);
-  line-height: 1.8;
+  line-height: 1.9;
   color: var(--muted);
 }
 
@@ -525,8 +530,8 @@ select:focus-visible {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-top: 34px;
+  gap: 14px;
+  margin-top: 40px;
 }
 
 .btn-primary {
@@ -601,14 +606,14 @@ select:focus-visible {
 
 /* Home Sections */
 .home-section {
-  margin-block: clamp(72px, 10vh, 118px);
+  margin-block: clamp(92px, 13vh, 144px);
 }
 
 .section-head {
   display: flex;
   align-items: baseline;
   gap: 12px;
-  margin-bottom: 24px;
+  margin-bottom: 30px;
 }
 
 .section-head h2 {
@@ -634,7 +639,7 @@ select:focus-visible {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
-  padding: 0 clamp(18px, 2.4vw, 28px);
+  padding: 4px clamp(20px, 2.8vw, 32px);
 }
 
 .chapter-row {
@@ -642,7 +647,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 19px 0;
+  padding: 21px 0;
   border-bottom: 1px solid var(--line);
   text-align: left;
   transition: color 0.25s;
@@ -712,19 +717,44 @@ select:focus-visible {
 .labs-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 
 .lab-tile {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 18px 20px;
+  gap: 16px;
+  padding: 22px 24px;
   border-radius: var(--radius);
   border: 1px solid var(--line);
   background: var(--surface);
   text-align: left;
   transition: border-color 0.25s, background 0.25s;
+}
+
+.labs-more-row {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.labs-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 13.5px;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.labs-more-btn:hover {
+  border-color: color-mix(in srgb, var(--ink) 22%, transparent);
+  color: var(--ink);
+  background: var(--surface);
 }
 
 .lab-tile:hover {
@@ -785,7 +815,7 @@ select:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 26px 28px;
+  padding: 32px;
   border-radius: var(--radius);
   border: 1px solid var(--line);
   background: var(--surface);
@@ -827,8 +857,8 @@ select:focus-visible {
 /* Footer */
 .site-footer {
   width: var(--col);
-  margin: clamp(72px, 10vh, 112px) auto 0;
-  padding: 26px 0 64px;
+  margin: clamp(96px, 13vh, 148px) auto 0;
+  padding: 32px 0 72px;
   border-top: 1px solid var(--line);
   display: flex;
   align-items: center;
@@ -2589,6 +2619,9 @@ select:focus-visible {
 }
 
 @media (max-width: 700px) {
+  :root {
+    --col: 86%;
+  }
   .nav-links {
     display: none;
   }
@@ -2611,7 +2644,29 @@ select:focus-visible {
     inset: 0 0 -10px 0;
   }
   .hero-stage {
-    min-height: clamp(410px, 64svh, 520px);
+    min-height: clamp(520px, 82svh, 660px);
+  }
+  .hero-inner {
+    padding: 48px 0 56px;
+  }
+  .home-section {
+    margin-block: 84px;
+  }
+  .section-head {
+    margin-bottom: 24px;
+  }
+  .stage-group {
+    margin-top: 34px;
+  }
+  .pages-card {
+    padding: 4px 18px;
+  }
+  .chapter-row {
+    padding: 17px 0;
+    gap: 14px;
+  }
+  .chapter-row .sub {
+    display: none;
   }
   .labs-grid,
   .form-grid,
@@ -2621,6 +2676,12 @@ select:focus-visible {
   .quiz-opts,
   .grade-row {
     grid-template-columns: 1fr;
+  }
+  .labs-grid {
+    gap: 14px;
+  }
+  .lab-tile {
+    padding: 18px 20px;
   }
   .form-grid .span-2,
   .param-grid > div.span-2 {
@@ -2633,7 +2694,8 @@ select:focus-visible {
   .ppt-banner {
     flex-direction: column;
     align-items: flex-start;
-    padding: 20px;
+    padding: 26px 22px;
+    gap: 20px;
   }
   .meter-row {
     grid-template-columns: 92px 1fr 66px;
@@ -3395,7 +3457,7 @@ select:focus-visible {
 
 /* === Deep Editorial Chapter Blocks === */
 .stage-group {
-  margin-top: 28px;
+  margin-top: 40px;
 }
 
 .stage-group:first-of-type {
@@ -3407,7 +3469,7 @@ select:focus-visible {
   font-weight: 500;
   color: var(--muted);
   letter-spacing: 0.04em;
-  margin-bottom: 10px;
+  margin-bottom: 14px;
   padding-left: 4px;
 }
 

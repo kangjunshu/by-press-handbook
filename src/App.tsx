@@ -105,6 +105,42 @@ const labLinks = [
     ),
   },
   {
+    chapter: 11,
+    anchor: "lab-davinci",
+    title: "达芬奇 CST 与示波器",
+    desc: "5 节点调色树 · Waveform 与 Parade",
+    icon: (
+      <svg className="icon" viewBox="0 0 24 24">
+        <circle cx="9" cy="9" r="3" /><circle cx="16" cy="9" r="3" /><circle cx="12.5" cy="15.5" r="3" />
+      </svg>
+    ),
+  },
+  {
+    chapter: 13,
+    anchor: "lab-obs",
+    title: "OBS 直播导播台",
+    desc: "Clean HDMI · CBR 码率与音画对齐",
+    icon: (
+      <svg className="icon" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="2.5" />
+        <path d="M7.8 16.2a6 6 0 0 1 0-8.4m8.4 0a6 6 0 0 1 0 8.4M5 19a10 10 0 0 1 0-14m14 0a10 10 0 0 1 0 14" />
+      </svg>
+    ),
+  },
+  {
+    chapter: 5,
+    anchor: "lab-aerial",
+    title: "DJI Fly 与穿越机",
+    desc: "夜间避障失效提醒 · Avata 2 鸡腿控",
+    icon: (
+      <svg className="icon" viewBox="0 0 24 24">
+        <circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="6" r="2.5" />
+        <circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="18" r="2.5" />
+        <path d="M8.2 8.2L15.8 15.8M15.8 8.2L8.2 15.8" />
+      </svg>
+    ),
+  },
+  {
     chapter: 2,
     anchor: "lab-rig",
     title: "稳定器脚架与 Pocket",
@@ -136,19 +172,6 @@ const labLinks = [
       <svg className="icon" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="4" />
         <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5" />
-      </svg>
-    ),
-  },
-  {
-    chapter: 5,
-    anchor: "lab-aerial",
-    title: "DJI Fly 与穿越机",
-    desc: "夜间避障失效提醒 · Avata 2 鸡腿控",
-    icon: (
-      <svg className="icon" viewBox="0 0 24 24">
-        <circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="6" r="2.5" />
-        <circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="18" r="2.5" />
-        <path d="M8.2 8.2L15.8 15.8M15.8 8.2L8.2 15.8" />
       </svg>
     ),
   },
@@ -188,17 +211,6 @@ const labLinks = [
     ),
   },
   {
-    chapter: 11,
-    anchor: "lab-davinci",
-    title: "达芬奇 CST 与示波器",
-    desc: "5 节点调色树 · Waveform 与 Parade",
-    icon: (
-      <svg className="icon" viewBox="0 0 24 24">
-        <circle cx="9" cy="9" r="3" /><circle cx="16" cy="9" r="3" /><circle cx="12.5" cy="15.5" r="3" />
-      </svg>
-    ),
-  },
-  {
     chapter: 12,
     anchor: "lab-pr",
     title: "PR 代理与快捷键",
@@ -207,18 +219,6 @@ const labLinks = [
       <svg className="icon" viewBox="0 0 24 24">
         <rect x="3" y="5" width="18" height="14" rx="2" />
         <path d="M7 10h2m4 0h4M7 14h10" />
-      </svg>
-    ),
-  },
-  {
-    chapter: 13,
-    anchor: "lab-obs",
-    title: "OBS 直播导播台",
-    desc: "Clean HDMI · CBR 码率与音画对齐",
-    icon: (
-      <svg className="icon" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="2.5" />
-        <path d="M7.8 16.2a6 6 0 0 1 0-8.4m8.4 0a6 6 0 0 1 0 8.4M5 19a10 10 0 0 1 0-14m14 0a10 10 0 0 1 0 14" />
       </svg>
     ),
   },
@@ -234,6 +234,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [pptOpen, setPptOpen] = useState(false);
   const [pptChapter, setPptChapter] = useState(0);
+  const [showAllLabs, setShowAllLabs] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   function update(patch: Partial<Saved>) {
@@ -545,7 +546,7 @@ export default function App() {
                 <small>Labs</small>
               </div>
               <div className="labs-grid">
-                {labLinks.map((lab) => (
+                {(showAllLabs ? labLinks : labLinks.slice(0, 4)).map((lab) => (
                   <button key={lab.title} type="button" className="lab-tile" onClick={() => goChapter(lab.chapter, lab.anchor)}>
                     <span className="lab-tile-ico">{lab.icon}</span>
                     <span className="lab-tile-text">
@@ -555,6 +556,15 @@ export default function App() {
                     <svg className="icon out" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6h12v12" /></svg>
                   </button>
                 ))}
+              </div>
+              <div className="labs-more-row">
+                <button
+                  type="button"
+                  className="labs-more-btn"
+                  onClick={() => setShowAllLabs((v) => !v)}
+                >
+                  {showAllLabs ? "收起部分练习" : `展开全部 ${labLinks.length} 组交互练习`}
+                </button>
               </div>
             </section>
 

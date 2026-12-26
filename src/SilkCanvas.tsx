@@ -66,12 +66,21 @@ export function SilkCanvas({ dark, className }: SilkCanvasProps) {
 
     function resize() {
       if (!canvas || !ctx) return;
+      const nextW = canvas.offsetWidth || window.innerWidth;
+      const nextH = canvas.offsetHeight || window.innerHeight * 0.85;
+      // Guard against mobile toolbar / overscroll height jitter clearing the canvas
+      if (w > 0 && Math.abs(nextW - w) < 2 && Math.abs(nextH - h) < 140) return;
       const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.2 : 1.5);
-      w = canvas.offsetWidth || window.innerWidth;
-      h = canvas.offsetHeight || window.innerHeight * 0.85;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
+      w = nextW;
+      h = nextH;
+      const pw = Math.round(w * dpr);
+      const ph = Math.round(h * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw;
+        canvas.height = ph;
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      paint(phase);
     }
 
     function paint(t: number) {
@@ -102,7 +111,7 @@ export function SilkCanvas({ dark, className }: SilkCanvasProps) {
       };
 
       const cyan = night ? "#29bce68f" : "#80ebffa8";
-      const ay = h * (0.16 + 0.04 * Math.cos(0.7 * t)) + py;
+      const ay = h * (0.18 + 0.04 * Math.cos(0.7 * t)) + py + 44;
       const ax = w * (0.74 + 0.1 * Math.sin(0.52 * t)) + px;
 
       glow(w * 0.31, ay + u * 0.03, w * 0.94, u * (mobile ? 0.82 : 0.6), 0.48, night ? "#265abc88" : "#96cfff9e", 0.05);
@@ -123,7 +132,7 @@ export function SilkCanvas({ dark, className }: SilkCanvasProps) {
         const X = i * step + (flow % step);
         const f = X / w;
         const hx = ((X - w * 0.69) / (w * 0.62)) ** 2;
-        const hy = h * 0.16 + py - u * 0.09 * Math.sin(t * 0.56 + f * 3);
+        const hy = h * 0.18 + py + 44 - u * 0.09 * Math.sin(t * 0.56 + f * 3);
 
         for (let j = -Math.ceil((u * 0.14) / row); j < h / row + Math.ceil((u * 0.14) / row); j++) {
           const Y = j * row;
