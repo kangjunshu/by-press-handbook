@@ -1,11 +1,12 @@
 import { chapter as chapter1 } from "./content/chapters/01-workflow";
 import { chapter as chapter2 } from "./content/chapters/02-camera";
-import { chapter as chapter3 } from "./content/chapters/03-shooting";
-import { chapter as chapter4 } from "./content/chapters/04-selection";
-import { chapter as chapter5 } from "./content/chapters/05-editing";
-import { chapter as chapter6 } from "./content/chapters/06-archive";
-import { chapter as chapter7 } from "./content/chapters/07-delivery";
-import { chapter as chapter8 } from "./content/chapters/08-assessment";
+import { chapter as chapter3 } from "./content/chapters/03-framing";
+import { chapter as chapter4 } from "./content/chapters/04-shooting";
+import { chapter as chapter5 } from "./content/chapters/05-audio-interview";
+import { chapter as chapter6 } from "./content/chapters/06-selection";
+import { chapter as chapter7 } from "./content/chapters/07-editing";
+import { chapter as chapter8 } from "./content/chapters/08-delivery";
+import { chapter as chapter9 } from "./content/chapters/09-assessment";
 
 export type { Chapter, Section } from "./content/types";
 
@@ -18,6 +19,7 @@ export const chapters = [
   chapter6,
   chapter7,
   chapter8,
+  chapter9,
 ];
 
 // === 第 1 章：出活任务单预设 ===
@@ -26,7 +28,10 @@ export type EventPreset = {
   label: string;
   title: string;
   place: string;
-  format: "横屏 16:9（公众号 / B站 / 大屏）" | "竖屏 9:16（抖音 / 视频号）" | "横竖都要（先保横屏）";
+  format:
+    | "横屏 16:9（公众号 / B站 / 大屏）"
+    | "竖屏 9:16（抖音 / 视频号）"
+    | "横竖都要（先保横屏）";
   duration: string;
   moments: string;
 };
@@ -90,12 +95,7 @@ export type CameraScenarioId =
   | "stage"
   | "night";
 
-export type CameraDeviceId =
-  | "s5m2"
-  | "sony"
-  | "pocket3"
-  | "drone"
-  | "phone";
+export type CameraDeviceId = "s5m2" | "sony" | "pocket3" | "drone" | "phone";
 
 export type CameraAdvice = {
   resFps: string;
@@ -125,7 +125,10 @@ export const cameraDevices: { id: CameraDeviceId; label: string }[] = [
   { id: "phone", label: "手机" },
 ];
 
-const scenarioBase: Record<CameraScenarioId, Omit<CameraAdvice, "iso" | "color" | "aperture" | "rescue">> = {
+const scenarioBase: Record<
+  CameraScenarioId,
+  Omit<CameraAdvice, "iso" | "color" | "aperture" | "rescue">
+> = {
   meeting: {
     resFps: "4K · 30fps",
     shutter: "1/50 秒（防频闪）",
@@ -174,7 +177,12 @@ export function getCameraAdvice(
   if (device === "s5m2") {
     return {
       ...b,
-      aperture: scenario === "ceremony" ? "F4 – F5.6（多人清晰）" : scenario === "sun" ? "F4 – F8" : "F2.8（稳妥）",
+      aperture:
+        scenario === "ceremony"
+          ? "F4 – F5.6（多人清晰）"
+          : scenario === "sun"
+            ? "F4 – F8"
+            : "F2.8（稳妥）",
       iso:
         scenario === "sun"
           ? "640（V-Log 低原生）"
@@ -198,7 +206,12 @@ export function getCameraAdvice(
   if (device === "sony") {
     return {
       ...b,
-      aperture: scenario === "ceremony" ? "F4 – F5.6（多人清晰）" : scenario === "sun" ? "F5.6 – F8" : "F2.8",
+      aperture:
+        scenario === "ceremony"
+          ? "F4 – F5.6（多人清晰）"
+          : scenario === "sun"
+            ? "F5.6 – F8"
+            : "F2.8",
       iso:
         scenario === "sun"
           ? "800（S-Log3 低原生）"
@@ -219,12 +232,17 @@ export function getCameraAdvice(
     return {
       ...b,
       aperture: "固定 F2.0（无法调节）",
-      iso: scenario === "sun" ? "50 – 100（装 ND 镜）" : lowLight ? "自动上限 1600–3200" : "100 – 400",
+      iso:
+        scenario === "sun"
+          ? "50 – 100（装 ND 镜）"
+          : lowLight
+            ? "自动上限 1600–3200"
+            : "100 – 400",
       color: "D-Log M（急出用普通），锐化设 -1",
       rescue:
         scenario === "sun"
           ? "Pocket 3 光圈锁死 F2.0，大太阳下不挂磁吸 ND 镜几乎必过曝，出外景包里一定要塞一片。"
-          : "开启锁定暴露/对焦防止走动时亮度乱跳；急着当天交片直接切普通色彩模式。",
+          : "开启锁定曝光/对焦防止走动时亮度乱跳；急着当天交片直接切普通色彩模式。",
     };
   }
 
@@ -234,7 +252,12 @@ export function getCameraAdvice(
       resFps: "4K · 30fps（航拍巡航慢一点）",
       shutter: scenario === "sun" ? "1/60 秒（必装 ND 镜）" : "1/50 – 1/60 秒",
       aperture: "固定光圈（依机型）",
-      iso: scenario === "sun" ? "100" : scenario === "night" ? "400 – 1600（谨慎控噪）" : "100 – 400",
+      iso:
+        scenario === "sun"
+          ? "100"
+          : scenario === "night"
+            ? "400 – 1600（谨慎控噪）"
+            : "100 – 400",
       color: "D-Log M（急出用普通），锐化设 -1",
       rescue:
         "起飞前先确认校内飞行报备许可，远离人群正上方和高压线；镜头尽量匀速平推或缓升，别急打杆甩镜头。",
@@ -244,16 +267,22 @@ export function getCameraAdvice(
   return {
     ...b,
     aperture: "手机固定光圈",
-    shutter: scenario === "meeting" || scenario === "stage" ? "开防闪烁 50Hz / 锁 1/50" : "常规自动并锁定曝光",
+    shutter:
+      scenario === "meeting" || scenario === "stage"
+        ? "开防闪烁 50Hz / 锁 1/50"
+        : "常规自动并锁定曝光",
     iso: "能不拉高就别拉高（点暗处会爆噪点）",
-    wb: scenario === "meeting" || scenario === "stage" ? "锁定白平衡，别让肤色乱跳" : b.wb,
+    wb:
+      scenario === "meeting" || scenario === "stage"
+        ? "锁定白平衡，别让肤色乱跳"
+        : b.wb,
     color: "普通 SDR（没把握别开 HDR / Log）",
     rescue:
       "擦干净镜头！长按屏幕锁住对焦和曝光（AE/AF Lock），把小太阳图标稍微往下拉一点点，人脸不爆白就赢了。",
   };
 }
 
-// === 第 3 章：4 类校园活动分镜清单 ===
+// === 第 4 章：4 类校园活动分镜清单 ===
 export type ShotItem = {
   shot: string;
   content: string;
@@ -308,7 +337,7 @@ export const shotLists: Record<
     items: [
       { shot: "全景", content: "服务点帐篷、旗帜与校园环境", cam: "A / B", dur: "6 秒", note: "一眼交代时间地点和天气氛围" },
       { shot: "中景", content: "搬运物资、清扫、签到登记、耐心指路", cam: "B 机位", dur: "各 6–8 秒", note: "抓自然动作，别指挥对方停下来看镜头" },
-      { shot: "特写", content: "志愿红马甲、递水、登记本签字、汗水", cam: "B 机位", dur: "5 秒", note: "把故事的温度藏在手部细节里" },
+      { shot: "特写", content: "志愿马甲、递水、登记本签字、汗水", cam: "B 机位", dur: "5 秒", note: "把故事的温度藏在手部细节里" },
       { shot: "近景", content: "简短采访（2 个问题以内，说完停 2 秒）", cam: "A 机位", dur: "完整回答", note: "先确认受访者姓名学院，再开录" },
       { shot: "中景", content: "志愿者和同学/老师之间的自然互动笑脸", cam: "B 机位", dur: "6 秒", note: "收在“两个人交流”的瞬间" },
       { shot: "全景", content: "收尾背影或团队并肩离开校园画面", cam: "B 机位", dur: "6–8 秒", note: "比大合影喊口号更耐看" },
@@ -316,7 +345,51 @@ export const shotLists: Record<
   },
 };
 
-// === 第 4 章：8 个素材筛选实战案例 ===
+// === 第 5 章：收音核对 & 采访提问改造 ===
+export const audioChecks = [
+  "耳机插紧了，亲耳听到了没有底噪和电流嗡嗡声",
+  "领夹麦别在胸口正中衣领，线从衣服内侧藏好",
+  "户外已套上毛绒防风套，避开迎风站位",
+  "让受访者正常试讲一句话，峰值稳定在 -12 dB 附近",
+  "已确认并录下受访者全名、学院/职务",
+  "换场地前顺手安静录 10 秒房间空气底噪",
+];
+
+export type InterviewRewrite = {
+  bad: string;
+  why: string;
+  good: string;
+  followup: string;
+};
+
+export const interviewRewrites: InterviewRewrite[] = [
+  {
+    bad: "参加这次活动你有什么感受？",
+    why: "太宽泛，对方脑子一空白只能背“收获很大、非常开心”。",
+    good: "刚才哪个瞬间最让你紧张，或者觉得最值？",
+    followup: "顺着对方说出的小事再追一句：“当时具体发生了什么？”",
+  },
+  {
+    bad: "你们筹备这个展览是不是很辛苦？",
+    why: "诱导式提问，对方基本只能回一个干巴巴的“是，很辛苦”。",
+    good: "布展这几天，哪一件小事差点把你们难住了？",
+    followup: "鼓励带画面感地答，比如几点还在展厅贴标签、重画了哪版海报。",
+  },
+  {
+    bad: "你觉得志愿服务有什么意义？",
+    why: "像写思修论文，镜头里一说出来立刻假大空。",
+    good: "今天帮忙指路的时候，有没有哪位新生让你印象特别深？",
+    followup: "提醒对方开头把问题带半句：“今天有个刚报到的学妹……”",
+  },
+  {
+    bad: "能给学校和学弟学妹说一句祝福吗？",
+    why: "套话收尾，十条校园视频九条都长一个样。",
+    good: "如果明年的自己回头看今天这段视频，你最想留一句话给自己吗？",
+    followup: "对方说完先微笑等 2 秒再关麦，留住干净的尾音和情绪。",
+  },
+];
+
+// === 第 6 章：8 个素材筛选实战案例 ===
 export type ReviewCase = {
   title: string;
   desc: string;
@@ -384,7 +457,7 @@ export const reviewCases: ReviewCase[] = [
   },
 ];
 
-// === 第 6 章：标准目录结构 ===
+// === 第 8 章：标准目录结构 & 导出预设 ===
 export const folders = [
   { name: "01_原始素材", desc: "按 A机位 / B机位 / 航拍 / 录音 原目录拷入，只读不改名" },
   { name: "02_工程文件", desc: "剪映 / 达芬奇 / PR 工程与草稿备份" },
@@ -394,7 +467,6 @@ export const folders = [
   { name: "06_最终成片", desc: "过审高清母版、平台发布版与发布链接" },
 ];
 
-// === 第 7 章：4 套常用导出预设 ===
 export type ExportPreset = {
   id: string;
   label: string;
@@ -462,7 +534,7 @@ export const deliveryChecks = [
   "成片、工程、原素材和发布链接已收进标准目录",
 ];
 
-// === 第 8 章：8 道真实踩坑自测题 ===
+// === 第 9 章：10 道真实踩坑自测题 ===
 export type QuizItem = {
   q: string;
   options: string[];
@@ -494,38 +566,52 @@ export const quizQuestions: QuizItem[] = [
     chapter: 3,
   },
   {
+    q: "拍人物近景说话时，怎么构图最舒服耐看？",
+    options: ["头顶紧紧贴住画面上边缘", "眼睛放在上三分之一线附近，视线方向留宽一点", "把人物放在画面正下方，头顶留出半堵墙", "边走边拧变焦环拉近拉远"],
+    correct: 1,
+    why: "留出约一拳头顶空间、眼睛落上三分线，并在视线朝向一侧留出呼吸感，画面立刻专业。",
+    chapter: 3,
+  },
+  {
     q: "正式揭牌仪式太忙，A 机位没拍到嘉宾拉红绸那一下，收尾时该怎么办？",
     options: ["请领导和嘉宾再拉一次重演一遍", "拿去年活动揭牌镜头顶替", "如实报告缺失，用当天真实的合影和展品成果镜头交代", "随便剪一段空展厅装作揭牌"],
     correct: 2,
     why: "正式活动绝不喊参与者重演，也不能拿往年画面冒充。坦诚沟通并用真实成果画面补交代，才守得住新闻底线。",
-    chapter: 3,
+    chapter: 4,
+  },
+  {
+    q: "户外用领夹麦采访同学，哪种收音习惯最靠谱？",
+    options: ["不戴耳机，看屏幕有跳条就行", "别胸口正中、套防风毛套，戴耳机把峰值控在 -12 dB 附近", "越靠近嘴越好，直接怼红 0 dB", "站风口开相机自带麦隔三米收音"],
+    correct: 1,
+    why: "爆音碰红 0 dB 削平后神仙也救不回来，-12 dB 附近兼顾清晰度与安全余量，戴耳机监听才能及时抓到摩擦声和风噪。",
+    chapter: 5,
   },
   {
     q: "剪辑时发现，彩排拍的掌声比正式场响亮整齐得多，能接到正式发言后面吗？",
     options: ["可以，只要观众看不出来", "不行，跨时间拼接等于伪造现场反应（X 档禁发）", "调点色调就行", "放进 B 档补位使用"],
     correct: 1,
     why: "画面好看不能大过事实准确。彩排掌声接正式发言属于制造虚假因果，一律标 X 禁发。",
-    chapter: 4,
+    chapter: 6,
   },
   {
     q: "有人说话的片段里，人声和背景音乐分别放在哪两个音量区间比较舒服？",
     options: ["人声 -6 ~ -12 dB，BGM -22 ~ -28 dB", "人声 0 dB，BGM -3 dB", "人声 -25 dB，BGM -10 dB", "两个都拉满一样大"],
     correct: 0,
     why: "人声保持清晰不爆音（-6 ~ -12 dB），BGM 在说话时压低到 -22 ~ -28 dB，手机外放也能听清每个字。",
-    chapter: 5,
+    chapter: 7,
   },
   {
     q: "收工赶着回宿舍，哪种交接和清卡操作是对的？",
     options: ["把原片发微信群里，然后直接格式化卡", "只把 MP4 拖出来，其他文件夹全删掉", "整卡原目录拷进电脑和网盘，核对文件数并抽查播放后再清卡", "改名叫 终版_最终2 存桌面"],
     correct: 2,
     why: "微信会严重压缩原片，漏拷附属目录容易丢失音频和元数据。双备份抽查完再格式化，是保命铁律。",
-    chapter: 6,
+    chapter: 8,
   },
   {
     q: "在剪映导完一条竖屏抖音版视频，导出进度到 100% 后最该补做哪一步？",
     options: ["直接发出去，有问题评论区再改", "关掉剪辑软件，用播放器/手机从头到尾完整看一遍听一遍", "把码率再翻五倍重导一次", "把文件改名成 最终不改版.mp4"],
     correct: 1,
     why: "很多黑帧、字幕被按钮遮挡、人声太小、漏还原灰片的问题，只有在播放器里从第一秒看到最后一秒才抓得出来。",
-    chapter: 7,
+    chapter: 8,
   },
 ];

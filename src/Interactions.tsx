@@ -22,6 +22,8 @@ export type Saved = {
   last: number;
 };
 
+const imgVertical = `${import.meta.env.BASE_URL}assets/scenes/campus-vertical.webp`;
+
 function CopyButton({ text, label = "复制" }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   async function handleCopy() {
@@ -56,7 +58,7 @@ export function TaskBriefBuilder() {
   const [format, setFormat] = useState<string>(eventPresets[0].format);
   const [duration, setDuration] = useState(eventPresets[0].duration);
   const [moments, setMoments] = useState(eventPresets[0].moments);
-  const [crew, setCrew] = useState("A机位：小李  B机位：小王  剪辑：小陈");
+  const [crew, setCrew] = useState("A机位：小李  B机位：小王  收音/剪辑：小陈");
   const [deadline, setDeadline] = useState("次日 12:00 交 V01 初审");
 
   function applyPreset(id: string) {
@@ -156,7 +158,7 @@ export function CameraFieldGuide() {
   const advice = getCameraAdvice(scenario, device);
   const mbPerSec = bitrate / 8;
   const gbPerHour = (mbPerSec * 3600) / 1000;
-  const usableGb = cardGb * 0.9; // 预留 10% 文件系统与安全余量
+  const usableGb = cardGb * 0.9;
   const totalMinutes = Math.floor((usableGb / gbPerHour) * 60);
 
   return (
@@ -287,7 +289,7 @@ export function CameraFieldGuide() {
   );
 }
 
-// === 第 3 章：4 类活动必拍分镜清单 ===
+// === 第 4 章：4 类活动必拍分镜清单 ===
 export function ShotListPlanner({
   saved,
   update,
@@ -354,7 +356,7 @@ export function ShotListPlanner({
   );
 }
 
-// === 第 4 章：8 个素材筛选练习 ===
+// === 第 6 章：8 个素材筛选练习 ===
 export function ReviewDrill({
   saved,
   update,
@@ -420,9 +422,7 @@ export function ReviewDrill({
               key={g.id}
               type="button"
               className={`grade-btn${picked === g.id ? " is-picked" : ""}`}
-              onClick={() =>
-                update({ ratings: { ...saved.ratings, [idx]: g.id } })
-              }
+              onClick={() => update({ ratings: { ...saved.ratings, [idx]: g.id } })}
             >
               {g.label}
             </button>
@@ -444,8 +444,9 @@ export function ReviewDrill({
   );
 }
 
-// === 第 5 章：音量刻度 + 9:16 竖屏安全区 + 改片意见生成器 ===
+// === 第 7 章：音量刻度 + 真图 9:16 竖屏安全区 + 改片意见生成器 ===
 export function EditToolkit() {
+  const [safeMode, setSafeMode] = useState<"safe" | "bad">("safe");
   const [ver, setVer] = useState("V02");
   const [tc, setTc] = useState("00:32");
   const [tag, setTag] = useState("字幕错字");
@@ -467,8 +468,8 @@ export function EditToolkit() {
       <section className="tool-card">
         <div className="tool-head">
           <div>
-            <span className="eyebrow">剪辑参照</span>
-            <h3>音量刻度尺 & 9:16 竖屏安全区</h3>
+            <span className="eyebrow">剪辑参照 · 真图安全区</span>
+            <h3>音量刻度尺 & 9:16 竖屏遮挡对比</h3>
           </div>
         </div>
         <div className="edit-split">
@@ -508,22 +509,47 @@ export function EditToolkit() {
               <span>-12</span>
               <span>0 dB</span>
             </div>
+
+            <div className="chip-row" style={{ marginTop: 18, marginBottom: 0 }}>
+              <button
+                type="button"
+                className={`chip${safeMode === "safe" ? " is-active" : ""}`}
+                onClick={() => setSafeMode("safe")}
+              >
+                构图安全（推荐）
+              </button>
+              <button
+                type="button"
+                className={`chip${safeMode === "bad" ? " is-active" : ""}`}
+                onClick={() => setSafeMode("bad")}
+              >
+                构图偏低（被遮挡）
+              </button>
+            </div>
+            <p className="tool-sub" style={{ marginBottom: 0 }}>
+              {safeMode === "safe"
+                ? "人物和字幕收在中间偏上，抖音和视频号发出去不会被底部文案和点赞按钮压住。"
+                : "字幕放太低、人物构图偏下，发到手机上直接被账号名和标题挡个严严实实。"}
+            </p>
           </div>
 
           <div className="safe-wrap">
-            <span className="picker-label">抖音 / 视频号竖屏避让区</span>
-            <div className="phone-frame" aria-label="9:16 竖屏安全区示意">
-              <div className="safe-top">顶部状态栏</div>
-              <div className="safe-right">
+            <span className="picker-label">抖音 / 视频号竖屏实拍对比</span>
+            <div
+              className={`safe-photo-frame ${safeMode === "safe" ? "is-safe" : "is-bad"}`}
+              aria-label="9:16 竖屏安全区真图示意"
+            >
+              <img src={imgVertical} alt="北海校园志愿者竖屏实拍" />
+              <div className="safe-zone-top">顶部状态栏</div>
+              <div className="safe-zone-right">
                 <span>赞</span>
                 <span>评</span>
                 <span>转</span>
               </div>
-              <div className="safe-center">
-                <span>字幕 & 人脸</span>
-                <small>放这里最稳</small>
+              <div className="safe-zone-caption">“欢迎新生同学往这边走”</div>
+              <div className="safe-zone-bottom">
+                @北艺记者团 · 文案遮挡区（底部约 20%）
               </div>
-              <div className="safe-bottom">账号名 / 文案遮挡区（约 20%）</div>
             </div>
           </div>
         </div>
@@ -602,7 +628,7 @@ export function EditToolkit() {
   );
 }
 
-// === 第 6 章：目录树 + 文件命名生成器 ===
+// === 第 8 章：目录树 + 导出预设 ===
 export function FolderNamingTool() {
   const [date, setDate] = useState("20261008");
   const [eventName, setEventName] = useState("艺术展开幕");
@@ -629,7 +655,7 @@ export function FolderNamingTool() {
           <h3>标准目录与规范命名工具</h3>
         </div>
         <div className="btn-group">
-          <CopyButton text={macCmd} label="复制 Mac 建目录命令" />
+          <CopyButton text={macCmd} label="复制 Mac 命令" />
           <CopyButton text={winCmd} label="复制 Win 命令" />
         </div>
       </div>
@@ -687,7 +713,6 @@ export function FolderNamingTool() {
   );
 }
 
-// === 第 7 章：平台导出预设表 ===
 export function ExportPresetCard() {
   const [id, setId] = useState(exportPresets[0].id);
   const p = exportPresets.find((x) => x.id === id) ?? exportPresets[0];
@@ -799,7 +824,7 @@ export function CheckList({
   );
 }
 
-// === 第 8 章：8 道真实踩坑自测 ===
+// === 第 9 章：10 道真实踩坑自测 ===
 export function PracticalQuiz({
   saved,
   update,
@@ -820,14 +845,10 @@ export function PracticalQuiz({
             实战自测 · 已答 {answered}/{quizQuestions.length}
             {saved.submitted ? ` · 答对 ${correct}/${quizQuestions.length}` : ""}
           </span>
-          <h3>8 道现场真会遇到的坑</h3>
+          <h3>10 道现场真会遇到的坑</h3>
         </div>
         <div className="btn-group">
-          <button
-            type="button"
-            className="btn-ghost"
-            onClick={() => window.print()}
-          >
+          <button type="button" className="btn-ghost" onClick={() => window.print()}>
             打印手卡
           </button>
           {saved.submitted && (
@@ -850,7 +871,7 @@ export function PracticalQuiz({
           return (
             <div key={item.q} className="quiz-item">
               <p className="quiz-q">
-                <span>0{i + 1}</span>
+                <span>{String(i + 1).padStart(2, "0")}</span>
                 {item.q}
               </p>
               <div className="quiz-opts">
@@ -898,12 +919,13 @@ export function PracticalQuiz({
           disabled={answered < quizQuestions.length}
           onClick={() => update({ submitted: true })}
         >
-          {answered < quizQuestions.length
-            ? `还有 ${quizQuestions.length - answered} 题没选`
-            : saved.submitted
-              ? `已完成（${correct}/${quizQuestions.length}）`
-              : "提交看解析"}
+          提交看解析
         </button>
+        {answered < quizQuestions.length && (
+          <span style={{ fontSize: 13, color: "var(--muted)" }}>
+            还差 {quizQuestions.length - answered} 题
+          </span>
+        )}
       </div>
     </section>
   );

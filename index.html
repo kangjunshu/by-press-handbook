@@ -2,11 +2,18 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/png" href="./assets/by-press-mark.png" />
+    <script>
+      try {
+        var m = localStorage.getItem("byPressMode");
+        if (m === "dark" || m === "light") document.documentElement.dataset.mode = m;
+      } catch (e) {}
+    </script>
     <meta
       name="description"
-      content="北海艺术设计学院记者团视频制作培训手册。八章白话实战课，自带参数速查表、存储卡时长速算、分镜清单、音量安全区与目录命名工具。"
+      content="北海艺术设计学院记者团视频制作培训手册。九章实战课，自带 GSAP 真图演示实验室、收音采访清单与全屏 PPT 教学模式。"
     />
     <title>BY PRESS · 记者团视频培训手册</title>
   </head>
