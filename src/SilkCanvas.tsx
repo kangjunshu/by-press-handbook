@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 
 // One soft tint per visit. Keep the original blue as the mixing base.
 // Each row has four light stops followed by the matching four dark stops.
-const silkTones = (() => {
+const tonesForEntry = (() => {
   const blue = [0x96cfff, 0x438efe, 0x86baff, 0x80ebff, 0x265abc, 0x235deb, 0x3977ea, 0x29bce6];
   const swatches = [
     [0xa0d5ff, 0x509bfa, 0x8ac4ff, 0x86e4ff, 0x285dbc, 0x2668eb, 0x4181e9, 0x40b8ef],
@@ -19,11 +19,26 @@ const silkTones = (() => {
     sessionStorage.setItem(key, String(pick));
   } catch { /* Storage is optional. */ }
   const weight = .55 + Math.random() * .32;
-  return blue.map((base, i) => '#' + [16, 8, 0].map(shift => {
-    const a = (base >> shift) & 255;
-    const b = (swatches[pick][i] >> shift) & 255;
-    return Math.round(a + (b - a) * weight).toString(16).padStart(2, '0');
-  }).join(''));
+  // Start on the first hero paint, not while the opening scenes are visible.
+  let start = -1;
+  let finished = false;
+  const original = blue.map(color => '#' + color.toString(16).padStart(6, '0'));
+  return (quiet: boolean) => {
+    if (finished || quiet) return original;
+    const now = performance.now();
+    if (start < 0) start = now;
+    const progress = Math.min(1, (now - start) / 15000);
+    if (progress === 1) {
+      finished = true;
+      return original;
+    }
+    const mix = weight * (1 - progress * progress * (3 - 2 * progress));
+    return blue.map((base, i) => '#' + [16, 8, 0].map(shift => {
+      const a = (base >> shift) & 255;
+      const b = (swatches[pick][i] >> shift) & 255;
+      return Math.round(a + (b - a) * mix).toString(16).padStart(2, '0');
+    }).join(''));
+  };
 })();
 
 type SilkCanvasProps = {
@@ -136,6 +151,7 @@ export function SilkCanvas({ dark, className }: SilkCanvasProps) {
         halo(gx, gy, gw, gh, color, rot);
       };
 
+      const silkTones = tonesForEntry(reduce.matches);
       const tone = night ? 4 : 0;
       const cyan = silkTones[tone + 3] + (night ? "8f" : "a8");
       const ay = h * (0.18 + 0.04 * Math.cos(0.7 * t)) + py + 44;
