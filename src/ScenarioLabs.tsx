@@ -119,7 +119,7 @@ type Spot = {
 };
 
 type StagePreset = {
-  id: "ceremony" | "lecture" | "stage";
+  id: "ceremony" | "lecture" | "stage" | "sports";
   label: string;
   feature: string;
   spots: Spot[];
@@ -160,6 +160,18 @@ const stagePresets: StagePreset[] = [
       { id: "p3", label: "控台旁架高", x: 240, y: 240, rot: -90, rating: "best", msg: "最佳 A 机位：架高避开人头，完整记录群舞队形与舞台灯光变化。" },
       { id: "p4", label: "右侧边幕", x: 382, y: 138, rot: -158, rating: "ok", msg: "适合拍观众席荧光棒和笑脸，方便做转场衔接。" },
       { id: "p5", label: "追光灯正前", x: 420, y: 186, rot: -135, rating: "bad", msg: "爆白位：正吃强烈舞台射灯炫光，演员脸部容易过曝失真。" },
+    ],
+  },
+  {
+    id: "sports",
+    label: "运动会终点",
+    feature: "跑道警戒线外拍摄",
+    spots: [
+      { id: "p1", label: "终点外 45°", x: 112, y: 148, rot: -26, rating: "best", msg: "A 机位佳点：60fps 抓冲线面部和胸部压线，站在警戒线外最安全。" },
+      { id: "p2", label: "跑道中央", x: 240, y: 120, rot: -90, rating: "bad", msg: "严禁站位：阻挡运动员冲刺并有碰撞危险。" },
+      { id: "p3", label: "看台侧高点", x: 374, y: 204, rot: -146, rating: "ok", msg: "B 机位佳点：长焦压缩跑道层次，顺便带看台挥旗加油。" },
+      { id: "p4", label: "铅球落区旁", x: 420, y: 92, rot: 170, rating: "bad", msg: "危险区域：严禁站在投掷项目落区附近拍摄。" },
+      { id: "p5", label: "直道侧低位", x: 240, y: 238, rot: -90, rating: "ok", msg: "适合抓起跑蹬地和接力棒交接特写。" },
     ],
   },
 ];

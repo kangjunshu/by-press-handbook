@@ -14,6 +14,15 @@ import {
   PreFlightBugHunt,
 } from "./ScenarioLabs";
 import {
+  S5M2ManualGuide,
+  RigSafetyDeck,
+  AerialFpvLab,
+  DjiMicHookupGuide,
+  PackagingStyleLab,
+  PostWorkflowLab,
+  StorageHardwareCard,
+} from "./GearAndSpecLabs";
+import {
   TaskBriefBuilder,
   CameraFieldGuide,
   ShotListPlanner,
@@ -27,7 +36,7 @@ import {
 } from "./Interactions";
 import { PresentationMode } from "./PresentationMode";
 
-const storageKey = "by-press-handbook-v4";
+const storageKey = "by-press-handbook-v5";
 const markUrl = `${import.meta.env.BASE_URL}assets/by-press-mark.png`;
 
 const empty: Saved = {
@@ -77,9 +86,9 @@ function getInitialDark(): boolean {
 const labLinks = [
   {
     chapter: 1,
-    anchor: "lab-camera",
-    title: "曝光三角与 Log 卷帘",
-    desc: "试调光圈快门 ISO · 50Hz 频闪对比",
+    anchor: "lab-s5m2",
+    title: "S5M2 M 档与滤镜",
+    desc: "真机热点图解 · 曝光三角与滤镜对比",
     icon: (
       <svg className="icon" viewBox="0 0 24 24">
         <path d="M3 8.5a2 2 0 0 1 2-2h2.2l1.3-2h7l1.3 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9Z" />
@@ -89,6 +98,17 @@ const labLinks = [
   },
   {
     chapter: 2,
+    anchor: "lab-rig",
+    title: "稳定器脚架与 Pocket",
+    desc: "提壶锁扣防摔 · 快拆板与 Z 轴示意",
+    icon: (
+      <svg className="icon" viewBox="0 0 24 24">
+        <path d="M12 4v8m-4 8l4-8 4 8M7 12h10" />
+      </svg>
+    ),
+  },
+  {
+    chapter: 3,
     anchor: "lab-framing",
     title: "景别运镜与轴线",
     desc: "五景别取景器 · 起落幅与 180° 轴线",
@@ -100,10 +120,10 @@ const labLinks = [
     ),
   },
   {
-    chapter: 3,
+    chapter: 4,
     anchor: "lab-light",
     title: "三点布光与窗光",
-    desc: "开关主辅轮廓光 · 避开顶灯和逆光",
+    desc: "开关主辅轮廓光 · 避开顶灯与逆光",
     icon: (
       <svg className="icon" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="4" />
@@ -112,40 +132,50 @@ const labLinks = [
     ),
   },
   {
-    chapter: 4,
+    chapter: 5,
+    anchor: "lab-aerial",
+    title: "DJI Fly 与穿越机",
+    desc: "夜间避障失效提醒 · Avata 2 鸡腿控",
+    icon: (
+      <svg className="icon" viewBox="0 0 24 24">
+        <circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="6" r="2.5" />
+        <circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="18" r="2.5" />
+        <path d="M8.2 8.2L15.8 15.8M15.8 8.2L8.2 15.8" />
+      </svg>
+    ),
+  },
+  {
+    chapter: 6,
     anchor: "lab-sandpit",
     title: "现场机位沙盘",
-    desc: "揭牌 / 讲座 / 晚会双机位摆放练习",
+    desc: "揭牌 / 讲座 / 晚会 / 运动会站位",
     icon: (
       <svg className="icon" viewBox="0 0 24 24">
         <path d="M4 6h16v12H4z" />
-        <circle cx="9" cy="13" r="1.5" />
-        <circle cx="15" cy="11" r="1.5" />
+        <circle cx="9" cy="13" r="1.5" /><circle cx="15" cy="11" r="1.5" />
       </svg>
     ),
   },
   {
-    chapter: 5,
-    anchor: "lab-audio",
-    title: "监听电平与选麦",
-    desc: "-12 dB 电平参考 · 不同现场选麦",
+    chapter: 9,
+    anchor: "lab-pack",
+    title: "校徽字体与共创",
+    desc: "留边距对比 · 描边白底黑字禁忌",
     icon: (
       <svg className="icon" viewBox="0 0 24 24">
-        <rect x="9" y="3" width="6" height="11" rx="3" />
-        <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
+        <path d="M4 6h16M12 6v12M8 18h8" />
       </svg>
     ),
   },
   {
-    chapter: 7,
-    anchor: "lab-edit",
-    title: "J-Cut 与结构排片",
-    desc: "声音先行演练 · 9:16 安全区对比",
+    chapter: 10,
+    anchor: "lab-post",
+    title: "多机位 AU 与对色",
+    desc: "自动音频对齐 · 降噪波形与 iPhone 对色",
     icon: (
       <svg className="icon" viewBox="0 0 24 24">
         <path d="M4 7h10M4 12h16M4 17h12" />
-        <circle cx="16" cy="7" r="2" />
-        <circle cx="18" cy="17" r="2" />
+        <circle cx="16" cy="7" r="2" /><circle cx="18" cy="17" r="2" />
       </svg>
     ),
   },
@@ -292,126 +322,80 @@ export default function App() {
   const readCount = saved.read.length;
 
   function renderTool(index: number) {
-    if (index === 0) {
-      return (
-        <>
-          <BriefingChatSim />
-          <TaskBriefBuilder />
-          <CheckList
-            id="shoot"
-            title="出门前 30 秒核对"
-            items={shootChecks}
-            saved={saved}
-            update={update}
-          />
-        </>
-      );
-    }
-    if (index === 1) {
-      return (
-        <>
-          <div id="lab-camera">
-            <CameraVisualLab />
-          </div>
-          <CameraFieldGuide />
-        </>
-      );
-    }
-    if (index === 2) {
-      return (
-        <div id="lab-framing">
-          <FramingAndAxisLab />
-        </div>
-      );
-    }
-    if (index === 3) {
-      return (
-        <div id="lab-light">
-          <LightingStudioLab />
-        </div>
-      );
-    }
-    if (index === 4) {
-      return (
-        <>
-          <div id="lab-sandpit">
-            <StagePositionSandpit />
-          </div>
-          <ShotListPlanner saved={saved} update={update} />
-        </>
-      );
-    }
-    if (index === 5) {
-      return (
-        <>
-          <div id="lab-audio">
+    switch (index) {
+      case 0:
+        return (
+          <>
+            <BriefingChatSim />
+            <TaskBriefBuilder />
+            <CheckList id="shoot" title="出门前 30 秒核对" items={shootChecks} saved={saved} update={update} />
+          </>
+        );
+      case 1:
+        return (
+          <>
+            <div id="lab-s5m2"><S5M2ManualGuide /></div>
+            <div id="lab-camera"><CameraVisualLab /></div>
+            <CameraFieldGuide />
+          </>
+        );
+      case 2:
+        return <div id="lab-rig"><RigSafetyDeck /></div>;
+      case 3:
+        return <div id="lab-framing"><FramingAndAxisLab /></div>;
+      case 4:
+        return <div id="lab-light"><LightingStudioLab /></div>;
+      case 5:
+        return <div id="lab-aerial"><AerialFpvLab /></div>;
+      case 6:
+        return (
+          <>
+            <div id="lab-sandpit"><StagePositionSandpit /></div>
+            <ShotListPlanner saved={saved} update={update} />
+          </>
+        );
+      case 7:
+        return (
+          <>
+            <DjiMicHookupGuide />
             <AudioInterviewLab />
-          </div>
-          <CheckList
-            id="audio"
-            title="采访开录前核对"
-            items={audioChecks}
-            saved={saved}
-            update={update}
-          />
-        </>
-      );
-    }
-    if (index === 6) {
-      return <ReviewDrill saved={saved} update={update} />;
-    }
-    if (index === 7) {
-      return (
-        <>
-          <div id="lab-edit">
+            <CheckList id="audio" title="采访开录前核对" items={audioChecks} saved={saved} update={update} />
+          </>
+        );
+      case 8:
+        return <ReviewDrill saved={saved} update={update} />;
+      case 9:
+        return <div id="lab-pack"><PackagingStyleLab /></div>;
+      case 10:
+        return (
+          <>
+            <div id="lab-post"><PostWorkflowLab /></div>
             <EditingVisualLab />
-          </div>
-          <EditToolkit />
-        </>
-      );
+            <EditToolkit />
+          </>
+        );
+      default:
+        return (
+          <>
+            <StorageHardwareCard />
+            <PreFlightBugHunt />
+            <FolderNamingTool />
+            <ExportPresetCard />
+            <CheckList id="delivery" title="发片前通看清单" items={deliveryChecks} saved={saved} update={update} />
+            <PracticalQuiz saved={saved} update={update} onJumpChapter={(ci) => goChapter(ci)} />
+          </>
+        );
     }
-    if (index === 8) {
-      return (
-        <>
-          <PreFlightBugHunt />
-          <FolderNamingTool />
-          <ExportPresetCard />
-          <CheckList
-            id="delivery"
-            title="发片前通看清单"
-            items={deliveryChecks}
-            saved={saved}
-            update={update}
-          />
-        </>
-      );
-    }
-    return (
-      <PracticalQuiz
-        saved={saved}
-        update={update}
-        onJumpChapter={(ci) => goChapter(ci)}
-      />
-    );
   }
 
   return (
     <>
       {route >= 0 && (
-        <div
-          className="progress-line"
-          style={{ transform: `scaleX(${progress})` }}
-          aria-hidden="true"
-        />
+        <div className="progress-line" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
       )}
 
-      <header
-        className={`site-header${scrolled ? " is-scrolled" : ""}${route >= 0 ? " is-solid" : ""}`}
-      >
-        <div className="nav-blur" aria-hidden="true">
-          <i />
-          <i />
-        </div>
+      <header className={`site-header${scrolled ? " is-scrolled" : ""}${route >= 0 ? " is-solid" : ""}`}>
+        <div className="nav-blur" aria-hidden="true"><i /><i /></div>
         <nav className="site-nav" aria-label="主导航">
           <button type="button" className="brand-link" onClick={goHome}>
             <img className="brand-mark" src={markUrl} alt="" />
@@ -419,69 +403,32 @@ export default function App() {
           </button>
 
           <div className="nav-links">
-            <button type="button" className={route === -1 ? "is-active" : ""} onClick={goHome}>
-              首页
-            </button>
-            <button type="button" onClick={() => setDialogMode("menu")}>
-              目录
-            </button>
-            <button type="button" className={route === 9 ? "is-active" : ""} onClick={() => goChapter(9)}>
-              自测
-            </button>
+            <button type="button" className={route === -1 ? "is-active" : ""} onClick={goHome}>首页</button>
+            <button type="button" onClick={() => setDialogMode("menu")}>目录</button>
+            <button type="button" className={route === 11 ? "is-active" : ""} onClick={() => goChapter(11)}>自测</button>
           </div>
 
           <div className="nav-actions">
-            <button
-              type="button"
-              className="icon-btn is-ppt"
-              onClick={() => openPpt()}
-              aria-label="PPT 教学模式"
-              title="PPT 教学模式"
-            >
+            <button type="button" className="icon-btn is-ppt" onClick={() => openPpt()} aria-label="PPT 教学模式" title="PPT 教学模式">
               <svg className="icon" viewBox="0 0 24 24">
                 <rect x="3" y="4" width="18" height="12" rx="2" />
                 <path d="M8 20h8M12 16v4M10 9.5l4.5 2.5-4.5 2.5V9.5Z" />
               </svg>
             </button>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => setDark((v) => !v)}
-              aria-label="切换深浅模式"
-              title={dark ? "切换到浅色模式" : "切换到深色模式"}
-            >
+            <button type="button" className="icon-btn" onClick={() => setDark((v) => !v)} aria-label="切换深浅模式" title={dark ? "切换到浅色模式" : "切换到深色模式"}>
               <svg className="icon" viewBox="0 0 24 24">
                 {dark ? (
-                  <>
-                    <circle cx="12" cy="12" r="4" />
-                    <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5" />
-                  </>
+                  <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5" /></>
                 ) : (
                   <path d="M20.7 14.2A9 9 0 0 1 9.8 3.3a9 9 0 1 0 10.9 10.9Z" />
                 )}
               </svg>
             </button>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => setDialogMode("search")}
-              aria-label="检索"
-              title="检索 (⌘K)"
-            >
-              <svg className="icon" viewBox="0 0 24 24">
-                <path d="M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0M16 16l5 5" />
-              </svg>
+            <button type="button" className="icon-btn" onClick={() => setDialogMode("search")} aria-label="检索" title="检索 (⌘K)">
+              <svg className="icon" viewBox="0 0 24 24"><path d="M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0M16 16l5 5" /></svg>
             </button>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => setDialogMode("menu")}
-              aria-label="菜单"
-              title="菜单"
-            >
-              <svg className="icon" viewBox="0 0 24 24">
-                <path d="M3 6h18M3 12h18M3 18h18" />
-              </svg>
+            <button type="button" className="icon-btn" onClick={() => setDialogMode("menu")} aria-label="菜单" title="菜单">
+              <svg className="icon" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
             </button>
           </div>
         </nav>
@@ -492,30 +439,16 @@ export default function App() {
           <section className="hero-stage">
             <SilkCanvas dark={dark} className="hero-silk" />
             <div className="hero-inner">
-              <p className="hero-kicker">北海艺术设计学院记者团 · 视频制作培训</p>
-              <h1 className="hero-title">
-                <em>BY PRESS</em> 培训手册
-              </h1>
+              <p className="hero-kicker">BY PRESS · 视频制作培训</p>
+              <h1 className="hero-title"><em>BY PRESS</em> 培训手册</h1>
               <p className="hero-lead">
-                写给新队员的十节实操课，从接任务、开机拍、布光收音到剪辑交片，拿去现场就能照着用。
+                写给新队员的十二节实操课，涵盖相机 M 档、稳定器、航拍穿越机、布光收音、包装规范和剪映 AU 后期，拿去现场就能照着用。
               </p>
               <div className="hero-actions">
-                <button
-                  type="button"
-                  className="btn-primary"
-                  onClick={() => goChapter(saved.last || 0)}
-                >
-                  {saved.last > 0
-                    ? `继续第 ${String(saved.last + 1).padStart(2, "0")} 章`
-                    : "开始阅读"}
+                <button type="button" className="btn-primary" onClick={() => goChapter(saved.last || 0)}>
+                  {saved.last > 0 ? `继续第 ${String(saved.last + 1).padStart(2, "0")} 章` : "开始阅读"}
                 </button>
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  onClick={() => openPpt(0)}
-                >
-                  PPT 教学模式
-                </button>
+                <button type="button" className="btn-secondary" onClick={() => openPpt(0)}>PPT 教学模式</button>
               </div>
             </div>
           </section>
@@ -527,9 +460,7 @@ export default function App() {
                 <small>Curriculum</small>
               </div>
               {readCount > 0 && (
-                <p className="section-meta">
-                  已读 {readCount} / {chapters.length} 章
-                </p>
+                <p className="section-meta">已读 {readCount} / {chapters.length} 章</p>
               )}
               <div className="pages-card">
                 {chapters.map((c, i) => (
@@ -540,9 +471,7 @@ export default function App() {
                       <span className="sub">{c.duration}</span>
                     </span>
                     {saved.read.includes(i) && <span className="dot-done" title="已读" />}
-                    <svg className="icon out" viewBox="0 0 24 24">
-                      <path d="M6 18L18 6M6 6h12v12" />
-                    </svg>
+                    <svg className="icon out" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6h12v12" /></svg>
                   </button>
                 ))}
               </div>
@@ -555,20 +484,13 @@ export default function App() {
               </div>
               <div className="labs-grid">
                 {labLinks.map((lab) => (
-                  <button
-                    key={lab.title}
-                    type="button"
-                    className="lab-tile"
-                    onClick={() => goChapter(lab.chapter, lab.anchor)}
-                  >
+                  <button key={lab.title} type="button" className="lab-tile" onClick={() => goChapter(lab.chapter, lab.anchor)}>
                     <span className="lab-tile-ico">{lab.icon}</span>
                     <span className="lab-tile-text">
                       <strong>{lab.title}</strong>
                       <span>{lab.desc}</span>
                     </span>
-                    <svg className="icon out" viewBox="0 0 24 24">
-                      <path d="M6 18L18 6M6 6h12v12" />
-                    </svg>
+                    <svg className="icon out" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6h12v12" /></svg>
                   </button>
                 ))}
               </div>
@@ -583,7 +505,7 @@ export default function App() {
                 <div>
                   <strong>全屏 PPT 教学模式</strong>
                   <p>
-                    方便线下开会投屏。支持键盘翻页、总览网格（G）、深浅切换（T），可以在幻灯片里直接点开频闪、布光和时间轴演示。
+                    方便线下开会投屏。支持键盘翻页、总览网格（G）、深浅切换（T），并可在幻灯片里直接点开频闪、布光、DJI Fly 和校徽规范演示。
                   </p>
                 </div>
                 <span className="ppt-pill">
@@ -602,59 +524,34 @@ export default function App() {
         <main className="chapter-wrap">
           <div className="chapter-crumb">
             <button type="button" className="back-link" onClick={goHome}>
-              <svg className="icon" viewBox="0 0 24 24" style={{ width: 16, height: 16 }}>
-                <path d="M15 6l-6 6 6 6" />
-              </svg>
+              <svg className="icon" viewBox="0 0 24 24" style={{ width: 16, height: 16 }}><path d="M15 6l-6 6 6 6" /></svg>
               返回目录
             </button>
             <div className="btn-group">
-              <button type="button" className="btn-ghost" onClick={() => openPpt(chapter.id)}>
-                本节 PPT
-              </button>
-              <button type="button" className="btn-ghost" onClick={() => window.print()}>
-                打印
-              </button>
+              <button type="button" className="btn-ghost" onClick={() => openPpt(chapter.id)}>本节 PPT</button>
+              <button type="button" className="btn-ghost" onClick={() => window.print()}>打印</button>
             </div>
           </div>
 
           <article className="chapter-read">
-            <div className="chapter-head-num">
-              CHAPTER {String(chapter.id).padStart(2, "0")} · {chapter.duration}
-            </div>
+            <div className="chapter-head-num">CHAPTER {String(chapter.id).padStart(2, "0")} · {chapter.duration}</div>
             <h1 className="chapter-title">{chapter.title}</h1>
             <p className="chapter-headline">{chapter.headline}</p>
             <p className="chapter-intro">{chapter.intro}</p>
 
             <div className="key-points">
               <span className="key-points-label">这一章先记住这三句</span>
-              <ul>
-                {chapter.key.map((k) => (
-                  <li key={k}>{k}</li>
-                ))}
-              </ul>
+              <ul>{chapter.key.map((k) => <li key={k}>{k}</li>)}</ul>
             </div>
 
             <div className="chapter-sections">
               {chapter.sections.map((s, si) => (
                 <section key={s.title} id={`sec-${route}-${si}`} className="doc-section">
                   <h2>{s.title}</h2>
-                  {s.text.map((p) => (
-                    <p key={p}>{p}</p>
-                  ))}
-                  {s.items && (
-                    <ul>
-                      {s.items.map((it) => (
-                        <li key={it}>{it}</li>
-                      ))}
-                    </ul>
-                  )}
+                  {s.text.map((p) => <p key={p}>{p}</p>)}
+                  {s.items && <ul>{s.items.map((it) => <li key={it}>{it}</li>)}</ul>}
                   {s.tip && <div className="callout-tip">{s.tip}</div>}
-                  {s.avoid && (
-                    <div className="callout-avoid">
-                      <strong>注意：</strong>
-                      {s.avoid}
-                    </div>
-                  )}
+                  {s.avoid && <div className="callout-avoid"><strong>注意：</strong>{s.avoid}</div>}
                 </section>
               ))}
             </div>
@@ -663,40 +560,28 @@ export default function App() {
           <div className="chapter-tools">{renderTool(route)}</div>
 
           <div className="chapter-pager">
-            <button
-              type="button"
-              className="pager-btn"
-              onClick={() => (route > 0 ? goChapter(route - 1) : goHome())}
-            >
+            <button type="button" className="pager-btn" onClick={() => (route > 0 ? goChapter(route - 1) : goHome())}>
               {route > 0 ? `← ${chapters[route - 1].shortTitle}` : "← 回到首页"}
             </button>
-
-            <button
-              type="button"
-              className={`pager-btn${saved.read.includes(route) ? " is-done" : ""}`}
-              onClick={() => toggleRead(route)}
-            >
+            <button type="button" className={`pager-btn${saved.read.includes(route) ? " is-done" : ""}`} onClick={() => toggleRead(route)}>
               {saved.read.includes(route) ? "已读 ✓" : "标记这一章已读"}
             </button>
-
             {route < chapters.length - 1 ? (
               <button type="button" className="pager-btn" onClick={() => goChapter(route + 1)}>
                 {chapters[route + 1].shortTitle} →
               </button>
             ) : (
-              <button type="button" className="pager-btn" onClick={goHome}>
-                回首页总览 →
-              </button>
+              <button type="button" className="pager-btn" onClick={goHome}>回首页总览 →</button>
             )}
           </div>
         </main>
       )}
 
       <footer className="site-footer">
-        <span>BY PRESS · 北海艺术设计学院记者团</span>
+        <span>BY PRESS · 视频制作培训手册</span>
         <div className="right">
           <button type="button" onClick={() => openPpt(0)}>PPT 模式</button>
-          <button type="button" onClick={() => goChapter(9)}>自测</button>
+          <button type="button" onClick={() => goChapter(11)}>自测</button>
           <a href="https://kangjs.cc/" target="_blank" rel="noopener noreferrer">主站</a>
         </div>
       </footer>
@@ -706,9 +591,7 @@ export default function App() {
           <div className="veil-panel">
             <div className="veil-top">
               <button type="button" className="icon-btn" onClick={() => setDialogMode(null)} aria-label="关闭">
-                <svg className="icon" viewBox="0 0 24 24">
-                  <path d="M5 5l14 14M5 19L19 5" />
-                </svg>
+                <svg className="icon" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5" /></svg>
               </button>
             </div>
 
@@ -720,10 +603,7 @@ export default function App() {
                 </button>
                 {chapters.map((c, i) => (
                   <button key={c.id} type="button" onClick={() => goChapter(i)}>
-                    <span className="left">
-                      <span className="idx">{String(c.id).padStart(2, "0")}</span>
-                      {c.shortTitle}
-                    </span>
+                    <span className="left"><span className="idx">{String(c.id).padStart(2, "0")}</span>{c.shortTitle}</span>
                     <svg className="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
                   </button>
                 ))}
@@ -737,7 +617,7 @@ export default function App() {
                 <input
                   ref={searchInputRef}
                   type="text"
-                  placeholder="检索章节、参数、布光、收音、剪映…"
+                  placeholder="检索章节、S5M2、航拍、校徽、AU、共创…"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={(e) => {
@@ -749,11 +629,7 @@ export default function App() {
                 <div className="veil-results">
                   {searchResults.length ? (
                     searchResults.map((r, i) => (
-                      <button
-                        key={`${r.title}-${i}`}
-                        type="button"
-                        onClick={() => goChapter(r.chapter, r.target || undefined)}
-                      >
+                      <button key={`${r.title}-${i}`} type="button" onClick={() => goChapter(r.chapter, r.target || undefined)}>
                         <span>{r.title}</span>
                         <small>第 {r.chapter + 1} 章</small>
                       </button>
@@ -769,11 +645,7 @@ export default function App() {
       )}
 
       {pptOpen && (
-        <PresentationMode
-          initialChapter={pptChapter}
-          defaultDark={true}
-          onClose={() => setPptOpen(false)}
-        />
+        <PresentationMode initialChapter={pptChapter} defaultDark={true} onClose={() => setPptOpen(false)} />
       )}
     </>
   );

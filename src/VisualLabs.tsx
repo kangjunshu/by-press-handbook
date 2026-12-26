@@ -17,11 +17,12 @@ const ISOS = [100, 200, 400, 800, 1600, 3200, 6400];
 export function CameraVisualLab({
   embedTab,
 }: {
-  embedTab?: "flicker" | "log" | "wb" | "exposure";
+  embedTab?: "flicker" | "log" | "wb" | "exposure" | "filter";
 }) {
-  const [tab, setTab] = useState<"exposure" | "flicker" | "log" | "wb">(
+  const [tab, setTab] = useState<"exposure" | "flicker" | "log" | "wb" | "filter">(
     embedTab ?? "exposure",
   );
+  const [filterKind, setFilterKind] = useState<"none" | "nd" | "cpl" | "mist">("none");
   const [shutterBad, setShutterBad] = useState(true);
   const [wb, setWb] = useState<"3200" | "4300" | "5600" | "7200" | "awb">("5600");
   const [splitPct, setSplitPct] = useState(50);
@@ -201,7 +202,60 @@ export function CameraVisualLab({
           <button type="button" className={`chip${activeTab === "wb" ? " is-active" : ""}`} onClick={() => setTab("wb")}>
             白平衡色温偏移
           </button>
+          <button type="button" className={`chip${activeTab === "filter" ? " is-active" : ""}`} onClick={() => setTab("filter")}>
+            滤镜对比
+          </button>
         </div>
+      )}
+
+      {activeTab === "filter" && (
+        <>
+          <div className="lab-viewport">
+            <img
+              className="lab-photo"
+              src={imgWide}
+              alt="滤镜效果对比"
+              style={{
+                filter:
+                  filterKind === "nd"
+                    ? "brightness(0.76) contrast(1.04)"
+                    : filterKind === "cpl"
+                      ? "contrast(1.1) saturate(1.16) brightness(0.95)"
+                      : filterKind === "mist"
+                        ? "brightness(1.08) contrast(0.78) blur(0.8px) saturate(0.9)"
+                        : "none",
+                transition: "filter 0.3s ease",
+              }}
+            />
+            {filterKind === "mist" && <div className="mist-veil" />}
+            <div className="lab-hud">
+              <span className={`hud-pill ${filterKind === "mist" ? "is-bad" : filterKind === "none" ? "" : "is-good"}`}>
+                {filterKind === "none"
+                  ? "无滤镜（干净直出）"
+                  : filterKind === "nd"
+                    ? "ND 减光镜（大太阳保快门 1/60s）"
+                    : filterKind === "cpl"
+                      ? "CPL 偏振镜（消玻璃/水面反光）"
+                      : "过重黑柔（高光发雾变脏）"}
+              </span>
+            </div>
+          </div>
+          <div className="chip-row" style={{ marginTop: 14, marginBottom: 8 }}>
+            <button type="button" className={`chip${filterKind === "none" ? " is-active" : ""}`} onClick={() => setFilterKind("none")}>原片无镜</button>
+            <button type="button" className={`chip${filterKind === "nd" ? " is-active" : ""}`} onClick={() => setFilterKind("nd")}>ND 减光镜</button>
+            <button type="button" className={`chip${filterKind === "cpl" ? " is-active" : ""}`} onClick={() => setFilterKind("cpl")}>CPL 偏振镜</button>
+            <button type="button" className={`chip${filterKind === "mist" ? " is-active" : ""}`} onClick={() => setFilterKind("mist")}>反面：重黑柔</button>
+          </div>
+          <p className="tool-sub" style={{ marginBottom: 0 }}>
+            {filterKind === "nd"
+              ? "户外晴天拧上 ND 镜压曝光，不用靠拉快快门牺牲动作自然感。"
+              : filterKind === "cpl"
+                ? "拍玻璃展柜、水面或晴空时用 CPL 消反光，室内暗场不用记得拧下来。"
+                : filterKind === "mist"
+                  ? "正式新闻和会议活动不要常驻重黑柔，高光糊成白雾会让脸和字幕显脏。"
+                  : "日常室内和正式活动保持镜片干净直出就够用。"}
+          </p>
+        </>
       )}
 
       {activeTab === "exposure" && (

@@ -659,10 +659,12 @@ export function FolderNamingTool() {
   const [date, setDate] = useState("20261008");
   const [eventName, setEventName] = useState("艺术展开幕");
   const [cam, setCam] = useState("A机位");
+  const [initials, setInitials] = useState("KJS");
   const [ver, setVer] = useState("V01");
 
   const safeDate = (date || "20261008").replace(/[^\d]/g, "").slice(0, 8) || "20261008";
   const safeName = (eventName || "校园活动").trim().replace(/\s+/g, "_");
+  const safeInit = (initials || "XX").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "XX";
   const rootDir = `${safeDate}_${safeName}`;
   const treeText = [
     `${rootDir}/`,
@@ -713,6 +715,10 @@ export function FolderNamingTool() {
             <option>V04</option>
           </select>
         </label>
+        <label className="span-2">
+          拍摄者姓名拼音缩写（方便多机位溯源沟通）
+          <input value={initials} placeholder="例如 KJS" onChange={(e) => setInitials(e.target.value)} />
+        </label>
       </div>
 
       <pre className="code-preview">{treeText}</pre>
@@ -720,7 +726,7 @@ export function FolderNamingTool() {
       <div className="naming-table">
         <div>
           <span>原始素材示例</span>
-          <code>{safeDate}_{safeName}_{cam}_001.MP4</code>
+          <code>{safeDate}_{safeName}_{cam}_{safeInit}_001.MP4</code>
         </div>
         <div>
           <span>交审样片</span>
@@ -868,10 +874,10 @@ export function PracticalQuiz({
       <div className="tool-head">
         <div>
           <span className="eyebrow">
-            自测 · 已答 {answered}/{quizQuestions.length}
+            综合自测 · 已答 {answered}/{quizQuestions.length}
             {saved.submitted ? ` · 答对 ${correct}/${quizQuestions.length}` : ""}
           </span>
-          <h3>12 道常见现场问题</h3>
+          <h3>{quizQuestions.length} 道常见现场问题</h3>
         </div>
         <div className="btn-group">
           <button type="button" className="btn-ghost" onClick={() => window.print()}>
@@ -955,10 +961,10 @@ export function PracticalQuiz({
       </div>
 
       {saved.submitted && (
-        <div className={`verdict ${correct >= 10 ? "is-ok" : "is-warn"}`} style={{ marginTop: 14 }}>
+        <div className={`verdict ${correct >= 12 ? "is-ok" : "is-warn"}`} style={{ marginTop: 14 }}>
           <strong>
-            {correct >= 10
-              ? `答对 ${correct} / ${quizQuestions.length} 题，平时跟队出活基本没问题了。`
+            {correct >= 12
+              ? `答对 ${correct} / ${quizQuestions.length} 题，日常跟队出活基本没问题了。`
               : `答对 ${correct} / ${quizQuestions.length} 题，把错题对应的章节再翻一眼。`}
           </strong>
           <p className="rescue-line">

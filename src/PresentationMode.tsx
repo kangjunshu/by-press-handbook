@@ -6,6 +6,7 @@ import {
   LightingStudioLab,
   EditingVisualLab,
 } from "./VisualLabs";
+import { AerialFpvLab, PackagingStyleLab } from "./GearAndSpecLabs";
 
 const imgWide = `${import.meta.env.BASE_URL}assets/scenes/stage-wide.webp`;
 const imgDetail = `${import.meta.env.BASE_URL}assets/scenes/stage-detail.webp`;
@@ -17,100 +18,96 @@ type Slide =
   | { kind: "cover"; chapter: number; num: string; title: string; subtitle: string }
   | { kind: "split"; chapter: number; eyebrow: string; title: string; bullets: string[]; img: string; tag: string }
   | { kind: "compare"; chapter: number; eyebrow: string; title: string; badTitle: string; badDesc: string; goodTitle: string; goodDesc: string }
-  | { kind: "demo"; chapter: number; eyebrow: string; title: string; demo: "flicker" | "log" | "axis" | "lighting" | "jcut" };
+  | { kind: "demo"; chapter: number; eyebrow: string; title: string; demo: "flicker" | "log" | "axis" | "lighting" | "aerial" | "packaging" | "jcut" };
 
 export const pptSlides: Slide[] = [
-  { kind: "cover", chapter: 0, num: "BY PRESS", title: "记者团视频培训课", subtitle: "北海艺术设计学院 · 十节实操课，按现场顺序往下讲。" },
+  { kind: "cover", chapter: 0, num: "BY PRESS", title: "记者团视频培训课", subtitle: "十二节实操课，按实际出活顺序讲清楚。" },
   // 01
-  { kind: "cover", chapter: 1, num: "01", title: "接任务与分工", subtitle: "出发前问清这五件事，现场少出岔子。" },
+  { kind: "cover", chapter: 1, num: "01", title: "接任务与电源纪律", subtitle: "出发前问清五件事，确认电池和高速卡都备足。" },
   {
-    kind: "split", chapter: 1, eyebrow: "01 · 出发前", title: "五件事问清再背相机",
-    bullets: ["开场时间、踩点时间和入场口", "只有一次的关键节点（揭牌 / 签约）", "发横屏 16:9 还是竖屏 9:16", "嘉宾的最终文字名单谁给", "初审交片时间与审核老师"],
-    img: imgWide, tag: "A 机守稳 · B 机游走 · 收音戴耳机",
-  },
-  {
-    kind: "compare", chapter: 1, eyebrow: "01 · 交接", title: "收工后别急着清卡",
-    badTitle: "微信发原片并直接格式化", badDesc: "微信会严重压缩画质、丢元数据，以为别人存了就 format 容易丢片。",
-    goodTitle: "原目录双备份，抽查能播再清卡", goodDesc: "硬盘 + 网盘至少存两处，核对文件数量并点开抽查几段。",
+    kind: "split", chapter: 1, eyebrow: "01 · 出发前", title: "五件事问清，电池至少备三块",
+    bullets: ["开场时间、踩点时间和入场口", "只有一次的关键节点（揭牌 / 冲线）", "横屏 16:9 还是竖屏 9:16", "最终文字名单与审核老师", "大型活动备 3 块满电电池，收工当天充"],
+    img: imgWide, tag: "电池满电 · 高速卡 · 快拆板",
   },
   // 02
-  { kind: "cover", chapter: 2, num: "02", title: "相机参数与曝光", subtitle: "先锁快门，再定光圈，最后调 ISO。" },
+  { kind: "cover", chapter: 2, num: "02", title: "相机 M 档与滤镜", subtitle: "先锁快门，再定光圈，最后调 ISO，滤镜别乱加。" },
   {
-    kind: "split", chapter: 2, eyebrow: "02 · 基准参数", title: "九成校园活动这样起步",
-    bullets: ["分辨率 4K（留出微裁和防抖余量）", "帧率 30fps（慢动作切 60fps）", "快门≈帧率 2 倍倒数（室内频闪改 1/50s）", "白平衡锁固定 K 值，别让肤色乱跳"],
-    img: imgWide, tag: "4K · 30fps · 1/50s · 4500K",
+    kind: "split", chapter: 2, eyebrow: "02 · 滤镜与双原生 ISO", title: "晴天上 ND，新闻别用重黑柔",
+    bullets: ["S5M2 V-Log 双原生 ISO 为 640 与 4000", "室内频闪把快门切 1/50s 或 1/100s", "ND 压晴天曝光，CPL 消玻璃水面反光", "正式新闻禁用重黑柔，避免高光发雾变脏"],
+    img: imgWide, tag: "4K · 30fps · 1/50s · 手动 K 值",
   },
   { kind: "demo", chapter: 2, eyebrow: "02 · 互动演示", title: "报告厅 LED 屏频闪对比", demo: "flicker" },
   { kind: "demo", chapter: 2, eyebrow: "02 · 互动演示", title: "拖动对比 Log 灰片与官方还原", demo: "log" },
   // 03
-  { kind: "cover", chapter: 3, num: "03", title: "构图、景别与运镜", subtitle: "画面先站稳、留对空间，再考虑运镜。" },
+  { kind: "cover", chapter: 3, num: "03", title: "稳定器、脚架与 Pocket", subtitle: "提壶锁死、快拆板归位、严禁抱展开脚架跑步。" },
   {
-    kind: "split", chapter: 3, eyebrow: "03 · 五种景别", title: "隔着景别切不容易跳戏",
-    bullets: ["全景：交代场地和人数", "中景：交代主体动作", "近景：眼睛落上三分线，留好视线空间", "特写与反应：用来藏跳切"],
-    img: imgAudience, tag: "起幅定 2 秒 → 匀速动 → 落幅定 2 秒",
+    kind: "compare", chapter: 3, eyebrow: "03 · 防摔纪律", title: "最常见的两次摔机原因",
+    badTitle: "提壶没锁死 / 抱脚架跑步", badDesc: "插上手柄没拽一下确认卡死，或者顶着相机抱展开脚架跑。",
+    goodTitle: "二次拉扯锁扣，转移先收脚架", goodDesc: "调平看电子水平仪，快拆板固定归位，Pocket 非必要不用并稳住 Z 轴。",
   },
-  { kind: "demo", chapter: 3, eyebrow: "03 · 互动演示", title: "180° 轴线正反打示意", demo: "axis" },
   // 04
-  { kind: "cover", chapter: 4, num: "04", title: "光线与布光", subtitle: "有方向、有明暗过渡，人脸看着才干净。" },
+  { kind: "cover", chapter: 4, num: "04", title: "构图景别与新闻摄影", subtitle: "横平竖直、留对空间，图与视频错开站位。" },
   {
-    kind: "split", chapter: 4, eyebrow: "04 · 常用布光", title: "靠窗 45° 自然光与三点布光",
-    bullets: ["没灯时把人带到窗边 45° 斜侧", "尽量避开正头顶直照灯和背对大窗", "主光 45° 塑形，辅光柔阴影，轮廓光分开背景", "留意眼睛里有一点反光"],
-    img: imgAudience, tag: "主光 Key · 辅光 Fill · 轮廓光 Rim",
+    kind: "split", chapter: 4, eyebrow: "04 · 景别与拍照", title: "五种景别配齐，连拍挑自然瞬间",
+    bullets: ["全景、中景、近景、特写、反应镜头", "运镜起幅停 2 秒 → 匀速动 → 落幅停 2 秒", "平面拍照占正面时，视频站 45° 斜前方", "大合影连拍防闭眼，RAW + JPG 双存"],
+    img: imgAudience, tag: "横平竖直 · 电子水平仪",
   },
-  { kind: "demo", chapter: 4, eyebrow: "04 · 互动演示", title: "点击开关灯位看光影变化", demo: "lighting" },
+  { kind: "demo", chapter: 4, eyebrow: "04 · 互动演示", title: "180° 轴线正反打示意", demo: "axis" },
   // 05
-  { kind: "cover", chapter: 5, num: "05", title: "四大场景实拍", subtitle: "每个镜头稳住 5 到 8 秒，按五镜头抓齐。" },
-  {
-    kind: "split", chapter: 5, eyebrow: "05 · 揭牌签约", title: "提前卡在 45° 斜前方",
-    bullets: ["提前 20 分钟拍空展厅和海报", "和平面摄影错开站位不挡画面", "动作开始前 5 秒先按录制", "B 机位补笔尖、印章和双手交接"],
-    img: imgDetail, tag: "45° 斜前方 · F4 防虚焦",
-  },
-  {
-    kind: "compare", chapter: 5, eyebrow: "05 · 真实底线", title: "万一关键动作漏拍了",
-    badTitle: "请领导和嘉宾再揭一次", badDesc: "正式活动不喊重演，也不用往年画面顶替。",
-    goodTitle: "如实沟通，用当天合影和成果画面补交代", goodDesc: "坦诚告知缺失，用真实展品、合影和现场气氛收尾。",
-  },
+  { kind: "cover", chapter: 5, num: "05", title: "光线与布光", subtitle: "有方向、有明暗过渡，人脸看着才干净。" },
+  { kind: "demo", chapter: 5, eyebrow: "05 · 互动演示", title: "点击开关灯位看光影变化", demo: "lighting" },
   // 06
-  { kind: "cover", chapter: 6, num: "06", title: "收音与现场采访", subtitle: "画面小抖还能看，声音听不清很难救。" },
+  { kind: "cover", chapter: 6, num: "06", title: "航拍与穿越机", subtitle: "缓缓推杆，看清 DJI Fly 避障，夜景别开 60 帧。" },
+  { kind: "demo", chapter: 6, eyebrow: "06 · 互动演示", title: "DJI Fly 夜间与避障失效模拟", demo: "aerial" },
   {
-    kind: "compare", chapter: 6, eyebrow: "06 · 提问方式", title: "把宽泛问题换成具体的事",
-    badTitle: "“参加这次活动你有什么感受？”", badDesc: "问得太空，对方很容易只答“收获很大、挺开心”。",
-    goodTitle: "“刚才哪件事最费时间或印象深？”", goodDesc: "说完等 2 秒再接话，把干净尾音留给剪辑。",
-  },
-  {
-    kind: "split", chapter: 6, eyebrow: "06 · 选麦与监听", title: "戴耳机盯紧 -12 dB 左右",
-    bullets: ["领夹麦别胸口正中，线藏衣服里面", "户外套防风毛套，避开迎风站", "0 dB 破音后期很难修，留点余量", "换场地顺手录 10 秒安静底噪"],
-    img: imgVertical, tag: "监听耳机 · Peak -12 dB",
+    kind: "compare", chapter: 6, eyebrow: "06 · Avata 2 穿越机", title: "不要把它当成普通航拍机",
+    badTitle: "默认有前向和侧向主动避障", badDesc: "Avata 2 没有前/侧向避障，夜间连下视和后视定位也会失效。",
+    goodTitle: "先练模拟器，鸡腿控轻扣扳机", goodDesc: "双击解锁、长按起飞，手腕微倾转向，飞手目视判断前方距离。",
   },
   // 07
-  { kind: "cover", chapter: 7, num: "07", title: "挑素材与人物底线", subtitle: "真实、准确、得体比单纯清晰更重要。" },
+  { kind: "cover", chapter: 7, num: "07", title: "六大场景与宣传片脚本", subtitle: "拍活动靠踩点，拍宣传片先写脚本再出门。" },
   {
-    kind: "split", chapter: 7, eyebrow: "07 · 四档粗筛", title: "进时间线前先花十分钟分类",
-    bullets: ["A 必用：构图稳、对焦准、声音干净的核心镜头", "B 补位：空镜、手部细节、过渡镜头", "C 弃用：失焦、挡脸、尴尬定格（别删原件）", "X 禁发：隐私信息、错身份、跨时间拼接"],
-    img: imgAudience, tag: "A 必用 · B 补位 · C 弃用 · X 禁发",
+    kind: "split", chapter: 7, eyebrow: "07 · 运动会与脚本", title: "终点 45° 警戒线外，60fps 抓冲线",
+    bullets: ["运动会站在终点斜前方 45° 外，严禁横穿跑道", "田径冲线和跳高切 60fps 配 1/120s", "宣传片提前列分镜表并顺场踩点", "揭牌漏拍绝不喊领导重演"],
+    img: imgDetail, tag: "45° 安全线 · 先写脚本",
   },
   // 08
-  { kind: "cover", chapter: 8, num: "08", title: "剪映实战与节奏", subtitle: "先决定给谁看，再决定开头放什么。" },
-  { kind: "demo", chapter: 8, eyebrow: "08 · 互动演示", title: "播放对比 J-Cut / L-Cut 与硬切", demo: "jcut" },
+  { kind: "cover", chapter: 8, num: "08", title: "收音与大疆麦接线", subtitle: "插对红色 MIC 孔，开启 -6 dB 安全音轨。" },
   {
-    kind: "split", chapter: 8, eyebrow: "08 · 安全区与音量", title: "发手机端避开底部和右侧按钮",
-    bullets: ["底部 20% 会被账号名和文案遮住", "右侧 15% 会被点赞评论按钮压住", "人声 -6 ~ -12 dB，说话时 BGM -22 ~ -28 dB", "剪完拔耳机用手机外放再听一遍"],
-    img: imgVertical, tag: "9:16 避开底部 20% 与右侧 15%",
+    kind: "split", chapter: 8, eyebrow: "08 · 接线与监听", title: "戴耳机盯紧 -12 dB 左右",
+    bullets: ["RX 用 3.5mm TRS 线接红色 MIC 孔", "压低相机机内增益，避免双重拉满爆音", "开启 -6 dB 安全音轨做双保险", "户外套防风毛套，换场地录 10 秒底噪"],
+    img: imgVertical, tag: "TRS 线 · 安全音轨 -6 dB",
   },
   // 09
-  { kind: "cover", chapter: 9, num: "09", title: "存盘、导出与终检", subtitle: "目录统一、版本清晰，导完关软件通看一遍。" },
+  { kind: "cover", chapter: 9, num: "09", title: "挑素材与形象敏感性", subtitle: "真实、得体、没隐患比单纯清晰更重要。" },
   {
-    kind: "compare", chapter: 9, eyebrow: "09 · 目录命名", title: "统一 6 层目录，接手的人好看懂",
-    badTitle: "桌面新建文件夹 / 最终不改版2.mp4", badDesc: "一周后分不清哪个是过审版，工程换电脑全丢链接。",
-    goodTitle: "20261008_艺术展开幕 / V01 → V02 → V03", goodDesc: "01原始素材只读不改名，05样片递增保留，06成片存母版。",
-  },
-  {
-    kind: "split", chapter: 9, eyebrow: "09 · 导出检查", title: "最后 60 秒用播放器完整看一遍",
-    bullets: ["横屏：4K / 30fps / MP4 / H.264", "竖屏：新建 9:16 时间线重调构图", "盯黑帧、错别字、漏还原灰片和爆音", "核对发出去的是过审的版本号"],
-    img: imgDetail, tag: "MP4 · H.264 · 30fps",
+    kind: "split", chapter: 9, eyebrow: "09 · 四档与分寸", title: "优先选择得体自然的校园画面",
+    bullets: ["A 必用 / B 补位 / C 弃用 / X 禁发", "特写优先给着装自然、精神面貌积极的同学", "排查背景隐私表格、横幅和未授权标志", "人名头衔只认主办方最终文字名单"],
+    img: imgAudience, tag: "真实 · 得体 · 准确",
   },
   // 10
-  { kind: "cover", chapter: 10, num: "10", title: "模拟任务与自测", subtitle: "合上 PPT 跑一遍 12 道自测，错哪道回哪章看一眼。" },
+  { kind: "cover", chapter: 10, num: "10", title: "包装规范、选歌与共创", subtitle: "透明校徽留边距，正黑配轻阴影，抖音共创每月 4 次。" },
+  { kind: "demo", chapter: 10, eyebrow: "10 · 互动演示", title: "校徽边距与字体阴影实时对比", demo: "packaging" },
+  {
+    kind: "compare", chapter: 10, eyebrow: "10 · 选歌与平台", title: "配乐克制积极，算好共创次数",
+    badTitle: "乱用不搭的歌，不查外文歌词", badDesc: "节奏和调性违和，或随手浪费每月仅 4 次的共创发起名额。",
+    goodTitle: "核对外文歌词，重点稿件用共创", goodDesc: "抖音原生共创发起方每月最多 4 次，被邀请方不限次数。",
+  },
+  // 11
+  { kind: "cover", chapter: 11, num: "11", title: "剪映多机位、AU 与对色", subtitle: "一键波形对齐省时间，导出后电脑和 iPhone 各看一遍。" },
+  { kind: "demo", chapter: 11, eyebrow: "11 · 互动演示", title: "J-Cut / L-Cut 与硬切对比", demo: "jcut" },
+  {
+    kind: "split", chapter: 11, eyebrow: "11 · 后期关键步骤", title: "AU 轻度降噪与显示器色彩对位",
+    bullets: ["剪映全选右键「视音频对齐 / 多机位序列」", "AU 捕捉底噪后降噪 40%–60%，别拉 100%", "高通 80Hz 去低频嗡声，硬限制 -1~-3 dB", "Mini LED / OLED 调色，传 iPhone 再对色"],
+    img: imgVertical, tag: "随时保存备份 · 整理轨道",
+  },
+  // 12
+  { kind: "cover", chapter: 12, num: "12", title: "存储传输、终检与自测", subtitle: "禁用 V10 卡，用 USB4 线，先点安全推出再拔线。" },
+  {
+    kind: "compare", chapter: 12, eyebrow: "12 · 防丢卡铁律", title: "最后一步别毁了整场素材",
+    badTitle: "V10 慢卡 + 进度到 100% 硬拔线", badDesc: "慢卡易断录，直接硬拔容易损毁整张卡分区表。",
+    goodTitle: "V30/V60 + USB4 + 先点推出磁盘", goodDesc: "命名加拍摄者姓名缩写（如 KJS），完成 15 道自测收工。",
+  },
 ];
 
 type Props = {
@@ -293,6 +290,8 @@ export function PresentationMode({
                 {slide.demo === "log" && <CameraVisualLab embedTab="log" />}
                 {slide.demo === "axis" && <FramingAndAxisLab embedTab="axis" />}
                 {slide.demo === "lighting" && <LightingStudioLab embed />}
+                {slide.demo === "aerial" && <AerialFpvLab embed />}
+                {slide.demo === "packaging" && <PackagingStyleLab embed />}
                 {slide.demo === "jcut" && <EditingVisualLab embed />}
               </div>
             </div>
