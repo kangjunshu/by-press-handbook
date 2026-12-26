@@ -4,6 +4,8 @@ import gsap from "gsap";
 const BASE = import.meta.env.BASE_URL;
 const gear = {
   s5m2: `${BASE}assets/gear/s5m2.webp`,
+  s5m2Top: `${BASE}assets/gear/s5m2-top.webp`,
+  s5m2Rear: `${BASE}assets/gear/s5m2-rear.webp`,
   rs4: `${BASE}assets/gear/rs4.webp`,
   tripod: `${BASE}assets/gear/tripod.webp`,
   pocket4: `${BASE}assets/gear/pocket4pro.webp`,
@@ -19,66 +21,237 @@ const imgWide = `${BASE}assets/scenes/stage-wide.webp`;
 const imgAudience = `${BASE}assets/scenes/audience-reaction.webp`;
 const markUrl = `${BASE}assets/by-press-mark.png`;
 
-// === 1. 第 02 章：松下 S5M2 M 档真机热点图解 ===
-const s5m2Spots = [
-  { id: "dial", x: 30, y: 27, label: "模式转盘", title: "拧到「创意视频」切 M 档", desc: "不要用 P 档或全自动拍活动。切到摄像机图标并选 M 档，光圈、快门、ISO 全部手动锁死，舞台换灯和 PPT 翻页时亮度不会乱跳。" },
-  { id: "wb", x: 56, y: 20, label: "WB / ISO 键", title: "双原生 ISO 与手动 K 值", desc: "V-Log 下松下 S5M2 双原生 ISO 是 640 和 4000，暗场直接跳 4000 别卡在 2500。WB 键锁固定 K 值（礼堂 4000–4500K，晴天 5400–5600K）。" },
-  { id: "disp", x: 74, y: 31, label: "拨轮与 DISP", title: "前后拨轮 + 电子水平仪", desc: "前/后拨轮分别控制光圈与快门（30fps 配 1/60s，遇频闪改 1/50s）。按 DISP 调出电子水平仪和直方图，确保画面横平竖直、高光不爆。" },
-  { id: "mic", x: 20, y: 58, label: "侧边接口", title: "红色 MIC 孔与 USB-C 传数", desc: "接大疆无线麦 RX 必须插红色 MIC 孔（别插到黑色耳机监听孔）。机内录音增益压低，配合耳机监听。拷片用 USB4/雷电 4 线或高速读卡器。" },
+// === 1. 第 02 章：松下 S5M2 实机俯视 / 背面 / M 档屏幕三合一图解 ===
+const s5m2TopSpots = [
+  { id: "drive", x: 12, y: 45, label: "驱动转盘", title: "左侧驱动模式转盘", desc: "控制单拍、连拍、定时自拍与高分辨率模式。拍视频时通常不用频繁动它；拍新闻合影时确认不是误拧在 10 秒延时上。" },
+  { id: "shoe", x: 36, y: 56, label: "热靴", title: "冷/热靴接口", desc: "固定大疆无线麦 RX 接收端、小型机顶补光灯或 XLR 音频扩展模块。装上去后务必拧紧底部锁环防止走动甩落。" },
+  { id: "dial", x: 62, y: 40, label: "模式转盘", title: "切「创意视频 M」挡", desc: "松下 S5M2 的视频档与拍照 M 档是分开的！拍正式活动务必拧到带摄像机图标的「创意视频 M」，光圈、快门、ISO 全部手动锁定，防止 PPT 翻页时亮度乱跳。" },
+  { id: "wb", x: 77, y: 23, label: "WB", title: "白平衡独立键", desc: "按下后拧拨轮锁定色温 K 值（礼堂 4000–4500K、晴天 5400–5600K、阴天 6000–6500K），严禁在混光会议室开自动白平衡。" },
+  { id: "iso", x: 83, y: 23, label: "ISO", title: "双原生 ISO 切换", desc: "V-Log 下物理原生 ISO 为 640（LOW）和 4000（HIGH）。暗场直接切 4000，别停在 2500/3200 硬扛脏噪点。" },
+  { id: "rec", x: 81, y: 39, label: "录像键", title: "独立红色录像键", desc: "按下开始录制，屏幕四周会出现红色 Tally 边框。每次开拍务必亲眼确认红框亮起且秒数在走，别空录一场。" },
+  { id: "front", x: 82, y: 11, label: "前拨轮", title: "前拨轮与快门/开关", desc: "默认前拨轮控光圈（多人合影收 F4–F5.6），后拨轮控快门（30fps 配 1/60s，遇频闪切 1/50s 或 Synchro Scan）。" },
+  { id: "rear", x: 91, y: 57, label: "后拨轮", title: "后拨轮（快门 / 微调）", desc: "在 Synchro Scan（同步扫描）开启状态下，缓慢转动后拨轮即可精细微调快门消除报告厅 LED 大屏横条。" },
+  { id: "afmode", x: 61, y: 72, label: "S/C/MF", title: "对焦模式拨杆", desc: "拍人物走动切 C（连续追焦 AFC）；固定机位拍讲座锁定焦点后切 MF，避免有人路过镜头突然拉风箱虚焦。" },
 ] as const;
 
+const s5m2RearSpots = [
+  { id: "play", x: 11, y: 38, label: "回放", title: "回放键（试录 5 秒复核）", desc: "到场第一步试录 5 秒立刻点回放放大看 LED 屏有没有黑横条、人物脸上有没有爆白。" },
+  { id: "lvf", x: 19, y: 38, label: "LVF", title: "LVF / 屏幕切换", desc: "大太阳户外看不清翻转屏时切到电子取景器（EVF）精准看构图与对焦峰值。" },
+  { id: "sys", x: 39, y: 73, label: "系统频率", title: "System Frequency（系统频率）", desc: "图中屏幕正停在系统频率选项：国内电网为 50Hz，选 50.00Hz（PAL 25p/50p）最防频闪；团队统一 30p/60p（59.94Hz）时进室内务必锁 1/50s 或开同步扫描。" },
+  { id: "afjoy", x: 72, y: 43, label: "摇杆", title: "八向小摇杆", desc: "指哪移哪快速切换对焦点，按一下中心即可回正到画面中央。" },
+  { id: "afon", x: 78, y: 34, label: "AF ON", title: "AF-ON 后对焦键", desc: "习惯用大拇指锁焦点时非常好用，配合半按快门互不干扰。" },
+  { id: "q", x: 76, y: 57, label: "Q 菜单", title: "Q 快捷菜单", desc: "一键调出分辨率/帧率、照片格调（V-Log）、音频增益、对焦区域，比翻主菜单快五倍。" },
+  { id: "menu", x: 79, y: 75, label: "MENU", title: "MENU/SET 与控制拨盘", desc: "开启 V-Log、双原生 ISO、同步扫描、Clean HDMI 输出都从这里进。" },
+  { id: "disp", x: 83, y: 89, label: "DISP.", title: "DISP. 显示切换", desc: "按到显示「电子水平仪 + 波形监视器（Waveform）」页面，脚架歪不歪、V-Log 中灰是否在 42 IRE 一眼看见。" },
+] as const;
+
+const lcdExplanations: Record<string, { label: string; title: string; tip: string }> = {
+  fps: { label: "C4K 30p / 60p", title: "帧率决定动态感与进光量", tip: "日常新闻、会议、夜景统一用 30p（夜间严禁 60p，进光砍半发黑）；只有运动会冲线、晚会袖口等需要放慢的镜头才临时切 60p。" },
+  profile: { label: "V-Log / 标准", title: "有时间调色用 V-Log，急出用标准", tip: "V-Log 保留 14+ 档动态范围并解锁双原生 ISO 640/4000，务必开「V-Log 查看助手」预览 Rec.709；当天发快讯没空还原就切标准/自然。" },
+  ss: { label: "SS 1/50s / 1/60s / Synchro", title: "180° 快门法则与防频闪", tip: "户外 30p 用 1/60s（阳光太强加 ND 镜，别拉到 1/4000s）；室内遇 LED 屏横条先切 1/50s，消不干净就开 Synchro Scan 微调。" },
+  aperture: { label: "F2.8 / F4.0 / F5.6", title: "光圈控景深与多人清晰度", tip: "单人专访 F2.8 虚化自然；揭牌、签约、合影站成一排必须收到 F4.0–F5.6，避免旁边嘉宾虚掉。" },
+  iso: { label: "ISO 640 / 4000 / 2500(误)", title: "紧贴双原生 ISO 基准值", tip: "640 是低原生电路，4000 是高原生电路。如果切到 2500 暗部噪点反而更明显——暗场宁可直接跳到 4000 并锁住 HIGH。" },
+  wb: { label: "4200K / 5600K / AWB(误)", title: "手动 K 值锁稳肤色", tip: "报告厅混光 4000–4500K、晴天 5400–5600K、阴天 6000–6500K。开 AWB 在 PPT 翻页时人脸会一会儿黄一会儿青。" },
+};
+
 export function S5M2ManualGuide() {
-  const [spotId, setSpotId] = useState<string>(s5m2Spots[0].id);
+  const [view, setView] = useState<"top" | "rear" | "lcd">("top");
+  const [spotId, setSpotId] = useState<string>(s5m2TopSpots[2].id);
+  const [lcdKey, setLcdKey] = useState<string>("iso");
+  const [isoVal, setIsoVal] = useState<"640" | "2500" | "4000">("640");
+  const [ssVal, setSsVal] = useState<"1/60" | "1/50" | "1/4000">("1/50");
+  const [wbVal, setWbVal] = useState<"4200K" | "5600K" | "AWB">("4200K");
   const infoRef = useRef<HTMLDivElement>(null);
-  const spot = s5m2Spots.find((s) => s.id === spotId) ?? s5m2Spots[0];
+
+  const spots = view === "top" ? s5m2TopSpots : s5m2RearSpots;
+  const activeSpot = spots.find((s) => s.id === spotId) ?? spots[0];
 
   useEffect(() => {
     if (!infoRef.current) return;
     const ctx = gsap.context(() => {
-      gsap.fromTo(infoRef.current, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" });
+      gsap.fromTo(infoRef.current, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" });
     }, infoRef);
     return () => ctx.revert();
-  }, [spotId]);
+  }, [spotId, view, lcdKey, isoVal, ssVal, wbVal]);
+
+  function switchView(next: "top" | "rear" | "lcd") {
+    setView(next);
+    if (next === "top") setSpotId(s5m2TopSpots[2].id);
+    if (next === "rear") setSpotId(s5m2RearSpots[2].id);
+  }
 
   return (
     <section className="tool-card">
       <div className="tool-head">
         <div>
-          <span className="eyebrow">真机图解</span>
-          <h3>松下 S5M2 视频 M 档怎么设？点蓝点看细节</h3>
+          <span className="eyebrow">S5M2 实机图解</span>
+          <h3>松下 LUMIX S5M2 顶部 / 背面按键与 M 档屏幕模拟</h3>
         </div>
       </div>
-      <div className="gear-hotspot-grid">
-        <div className="gear-photo-box">
-          <img src={gear.s5m2} alt="松下 LUMIX S5M2 主机" />
-          {s5m2Spots.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className={`hotspot-dot${spotId === s.id ? " is-active" : ""}`}
-              style={{ left: `${s.x}%`, top: `${s.y}%` }}
-              onClick={() => setSpotId(s.id)}
-              aria-label={s.label}
-              title={s.label}
-            >
-              <span>{s.label}</span>
-            </button>
-          ))}
-        </div>
-        <div className="gear-info-col">
-          <div className="chip-row" style={{ marginBottom: 10 }}>
-            {s5m2Spots.map((s) => (
-              <button key={s.id} type="button" className={`chip${spotId === s.id ? " is-active" : ""}`} onClick={() => setSpotId(s.id)}>
-                {s.label}
+
+      <div className="chip-row" style={{ marginBottom: 12 }}>
+        <button type="button" className={`chip${view === "top" ? " is-active" : ""}`} onClick={() => switchView("top")}>顶部按键（实机图）</button>
+        <button type="button" className={`chip${view === "rear" ? " is-active" : ""}`} onClick={() => switchView("rear")}>背面与频率（实机图）</button>
+        <button type="button" className={`chip${view === "lcd" ? " is-active" : ""}`} onClick={() => switchView("lcd")}>M 档屏幕模拟</button>
+      </div>
+
+      {view !== "lcd" ? (
+        <div className="gear-hotspot-grid">
+          <div className="gear-photo-box" style={{ background: "#11161e", padding: 0 }}>
+            <img
+              src={view === "top" ? gear.s5m2Top : gear.s5m2Rear}
+              alt={view === "top" ? "松下 LUMIX S5M2 实机顶部按键" : "松下 LUMIX S5M2 实机背面按键与屏幕"}
+              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+            />
+            {spots.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                className={`hotspot-dot${spotId === s.id ? " is-active" : ""}`}
+                style={{ left: `${s.x}%`, top: `${s.y}%` }}
+                onClick={() => setSpotId(s.id)}
+                aria-label={s.label}
+                title={s.label}
+              >
+                <span>{s.label}</span>
               </button>
             ))}
           </div>
-          <div ref={infoRef} className="gear-detail-box">
-            <strong>{spot.title}</strong>
-            <p>{spot.desc}</p>
+          <div className="gear-info-col">
+            <div className="chip-row" style={{ marginBottom: 10 }}>
+              {spots.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`chip${spotId === s.id ? " is-active" : ""}`}
+                  style={{ padding: "5px 11px", fontSize: 12.5 }}
+                  onClick={() => setSpotId(s.id)}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+            <div ref={infoRef} className="gear-detail-box">
+              <strong>{activeSpot.title}</strong>
+              <p>{activeSpot.desc}</p>
+            </div>
           </div>
         </div>
-      </div>
+      ) : (
+        <div className="gear-hotspot-grid">
+          <div className="s5m2-lcd">
+            <div className="s5m2-lcd-screen">
+              <img
+                src={imgWide}
+                alt="S5M2 屏幕模拟画面"
+                style={{
+                  filter:
+                    isoVal === "2500"
+                      ? "brightness(0.88) contrast(0.92) saturate(0.85)"
+                      : wbVal === "AWB"
+                        ? "hue-rotate(-14deg) saturate(1.08)"
+                        : ssVal === "1/4000"
+                          ? "brightness(0.55)"
+                          : "none",
+                  transition: "filter 0.28s ease",
+                }}
+              />
+              <div className="lcd-top-bar">
+                <button type="button" className={`lcd-param${lcdKey === "fps" ? " is-selected" : ""}`} onClick={() => setLcdKey("fps")}>
+                  M · C4K 30p 10bit
+                </button>
+                <button type="button" className={`lcd-param${lcdKey === "profile" ? " is-selected" : ""}`} onClick={() => setLcdKey("profile")}>
+                  V-Log [LUT]
+                </button>
+                <span style={{ color: "#4ade80" }}>REC ● 00:12</span>
+              </div>
+              <div className="lcd-level" aria-hidden="true" />
+              <div className="lcd-ire-box">
+                <div style={{ display: "flex", justifyContent: "space-between", color: "#94a3b8" }}>
+                  <span>IRE</span><span>{isoVal === "4000" ? "58" : isoVal === "2500" ? "44*" : "42"}</span>
+                </div>
+                <div style={{ marginTop: 3, height: 26, background: "linear-gradient(to top, rgba(56,189,248,0.12), rgba(74,222,128,0.45) 45%, rgba(251,191,36,0.18))", borderRadius: 3, position: "relative" }}>
+                  <div style={{ position: "absolute", left: 0, right: 0, bottom: "42%", borderTop: "1px dashed rgba(255,255,255,0.55)" }} />
+                </div>
+              </div>
+              <div className="lcd-bottom-bar">
+                <button
+                  type="button"
+                  className={`lcd-param${lcdKey === "ss" ? " is-selected" : ""}`}
+                  onClick={() => {
+                    setLcdKey("ss");
+                    setSsVal((v) => (v === "1/50" ? "1/60" : v === "1/60" ? "1/4000" : "1/50"));
+                  }}
+                >
+                  SS {ssVal}
+                </button>
+                <button type="button" className={`lcd-param${lcdKey === "aperture" ? " is-selected" : ""}`} onClick={() => setLcdKey("aperture")}>
+                  F2.8
+                </button>
+                <button
+                  type="button"
+                  className={`lcd-param${lcdKey === "iso" ? " is-selected" : ""}`}
+                  onClick={() => {
+                    setLcdKey("iso");
+                    setIsoVal((v) => (v === "640" ? "4000" : v === "4000" ? "2500" : "640"));
+                  }}
+                >
+                  ISO {isoVal}
+                </button>
+                <button
+                  type="button"
+                  className={`lcd-param${lcdKey === "wb" ? " is-selected" : ""}`}
+                  onClick={() => {
+                    setLcdKey("wb");
+                    setWbVal((v) => (v === "4200K" ? "5600K" : v === "5600K" ? "AWB" : "4200K"));
+                  }}
+                >
+                  {wbVal}
+                </button>
+              </div>
+            </div>
+            <p style={{ marginTop: 8, fontSize: 12, color: "#94a3b8" }}>
+              点屏幕底部参数可直接切换数值（试试 ISO 640 / 4000 / 2500、SS 1/50 / 1/4000、4200K / AWB）。
+            </p>
+          </div>
+          <div className="gear-info-col">
+            <div ref={infoRef} className="gear-detail-box">
+              <strong>{lcdExplanations[lcdKey].title}</strong>
+              <p>{lcdExplanations[lcdKey].tip}</p>
+              {lcdKey === "iso" && (
+                <p style={{ marginTop: 8, color: isoVal === "2500" ? "#c2410c" : "var(--accent)", fontSize: 13.5 }}>
+                  当前值：ISO {isoVal} ——{" "}
+                  {isoVal === "640"
+                    ? "LOW 原生基准，白天和明亮室内最纯净。"
+                    : isoVal === "4000"
+                      ? "HIGH 原生基准，夜晚和暗场比 2500 更干净。"
+                      : "非原生中间档！暗部噪点会明显增多，建议切回 640 或直接跳 4000。"}
+                </p>
+              )}
+              {lcdKey === "ss" && (
+                <p style={{ marginTop: 8, color: ssVal === "1/4000" ? "#c2410c" : "var(--accent)", fontSize: 13.5 }}>
+                  当前值：{ssVal} ——{" "}
+                  {ssVal === "1/50"
+                    ? "国内 50Hz 电网下防 LED 屏频闪最稳。"
+                    : ssVal === "1/60"
+                      ? "30fps 的 180° 标准快门，动态模糊自然。"
+                      : "过快！画面发暗且运动会生硬卡顿，大太阳请加 ND 镜压光。"}
+                </p>
+              )}
+              {lcdKey === "wb" && (
+                <p style={{ marginTop: 8, color: wbVal === "AWB" ? "#c2410c" : "var(--accent)", fontSize: 13.5 }}>
+                  当前值：{wbVal} ——{" "}
+                  {wbVal === "AWB"
+                    ? "混光报告厅开自动白平衡会导致肤色随 PPT 翻页发黄发青！"
+                    : wbVal === "4200K"
+                      ? "室内礼堂/顶灯混光稳妥基准。"
+                      : "晴天户外标准日光色温。"}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

@@ -22,6 +22,7 @@ import {
   PostWorkflowLab,
   StorageHardwareCard,
 } from "./GearAndSpecLabs";
+import { DaVinciNodeLab, PremiereFlowLab, ObsLiveLab } from "./ProWorkflowLabs";
 import {
   TaskBriefBuilder,
   CameraFieldGuide,
@@ -36,8 +37,15 @@ import {
 } from "./Interactions";
 import { PresentationMode } from "./PresentationMode";
 
-const storageKey = "by-press-handbook-v5";
+const storageKey = "by-press-handbook-v6";
 const markUrl = `${import.meta.env.BASE_URL}assets/by-press-mark.png`;
+
+const curriculumStages = [
+  { label: "一、准备、器材与安全", indices: [0, 1, 2] },
+  { label: "二、拍摄、光影、航拍与收音", indices: [3, 4, 5, 6, 7] },
+  { label: "三、选片、包装规范与剪映 AU", indices: [8, 9, 10] },
+  { label: "四、达芬奇、PR、OBS 直播与终检自测", indices: [11, 12, 13, 14] },
+];
 
 const empty: Saved = {
   read: [],
@@ -179,6 +187,41 @@ const labLinks = [
       </svg>
     ),
   },
+  {
+    chapter: 11,
+    anchor: "lab-davinci",
+    title: "达芬奇 CST 与示波器",
+    desc: "5 节点调色树 · Waveform 与 Parade",
+    icon: (
+      <svg className="icon" viewBox="0 0 24 24">
+        <circle cx="9" cy="9" r="3" /><circle cx="16" cy="9" r="3" /><circle cx="12.5" cy="15.5" r="3" />
+      </svg>
+    ),
+  },
+  {
+    chapter: 12,
+    anchor: "lab-pr",
+    title: "PR 代理与快捷键",
+    desc: "4K 掉帧对比 · 核心快捷键键盘",
+    icon: (
+      <svg className="icon" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="M7 10h2m4 0h4M7 14h10" />
+      </svg>
+    ),
+  },
+  {
+    chapter: 13,
+    anchor: "lab-obs",
+    title: "OBS 直播导播台",
+    desc: "Clean HDMI · CBR 码率与音画对齐",
+    icon: (
+      <svg className="icon" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="2.5" />
+        <path d="M7.8 16.2a6 6 0 0 1 0-8.4m8.4 0a6 6 0 0 1 0 8.4M5 19a10 10 0 0 1 0-14m14 0a10 10 0 0 1 0 14" />
+      </svg>
+    ),
+  },
 ];
 
 export default function App() {
@@ -272,7 +315,13 @@ export default function App() {
         ...c.sections.map((s, si) => ({
           chapter: ci,
           title: `${c.shortTitle} · ${s.title}`,
-          snippet: [...s.text, ...(s.items || [])].join(" "),
+          snippet: [
+            ...s.text,
+            ...(s.items || []),
+            ...(s.steps?.map((st) => `${st.step} ${st.detail}`) || []),
+            s.incident ? `${s.incident.title} ${s.incident.body}` : "",
+            s.table ? s.table.rows.flat().join(" ") : "",
+          ].join(" "),
           target: `sec-${ci}-${si}`,
         })),
       ]),
@@ -374,6 +423,12 @@ export default function App() {
             <EditToolkit />
           </>
         );
+      case 11:
+        return <div id="lab-davinci"><DaVinciNodeLab /></div>;
+      case 12:
+        return <div id="lab-pr"><PremiereFlowLab /></div>;
+      case 13:
+        return <div id="lab-obs"><ObsLiveLab /></div>;
       default:
         return (
           <>
@@ -405,7 +460,7 @@ export default function App() {
           <div className="nav-links">
             <button type="button" className={route === -1 ? "is-active" : ""} onClick={goHome}>首页</button>
             <button type="button" onClick={() => setDialogMode("menu")}>目录</button>
-            <button type="button" className={route === 11 ? "is-active" : ""} onClick={() => goChapter(11)}>自测</button>
+            <button type="button" className={route === chapters.length - 1 ? "is-active" : ""} onClick={() => goChapter(chapters.length - 1)}>自测</button>
           </div>
 
           <div className="nav-actions">
@@ -439,10 +494,9 @@ export default function App() {
           <section className="hero-stage">
             <SilkCanvas dark={dark} className="hero-silk" />
             <div className="hero-inner">
-              <p className="hero-kicker">BY PRESS · 视频制作培训</p>
               <h1 className="hero-title"><em>BY PRESS</em> 培训手册</h1>
               <p className="hero-lead">
-                写给新队员的十二节实操课，涵盖相机 M 档、稳定器、航拍穿越机、布光收音、包装规范和剪映 AU 后期，拿去现场就能照着用。
+                十五节从现场踩坑里写出来的实操课，涵盖松下 S5M2 M 档、稳定器防摔、航拍与穿越机、大疆麦收音、剪映 AU、达芬奇、PR 和 OBS 直播推流。
               </p>
               <div className="hero-actions">
                 <button type="button" className="btn-primary" onClick={() => goChapter(saved.last || 0)}>
@@ -462,19 +516,27 @@ export default function App() {
               {readCount > 0 && (
                 <p className="section-meta">已读 {readCount} / {chapters.length} 章</p>
               )}
-              <div className="pages-card">
-                {chapters.map((c, i) => (
-                  <button key={c.id} type="button" className="chapter-row" onClick={() => goChapter(i)}>
-                    <span className="num">{String(c.id).padStart(2, "0")}</span>
-                    <span className="body">
-                      <span className="title">{c.shortTitle}</span>
-                      <span className="sub">{c.duration}</span>
-                    </span>
-                    {saved.read.includes(i) && <span className="dot-done" title="已读" />}
-                    <svg className="icon out" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6h12v12" /></svg>
-                  </button>
-                ))}
-              </div>
+              {curriculumStages.map((stage) => (
+                <div key={stage.label} className="stage-group">
+                  <div className="stage-label">{stage.label}</div>
+                  <div className="pages-card">
+                    {stage.indices.map((i) => {
+                      const c = chapters[i];
+                      return (
+                        <button key={c.id} type="button" className="chapter-row" onClick={() => goChapter(i)}>
+                          <span className="num">{String(c.id).padStart(2, "0")}</span>
+                          <span className="body">
+                            <span className="title">{c.shortTitle}</span>
+                            <span className="sub">{c.duration}</span>
+                          </span>
+                          {saved.read.includes(i) && <span className="dot-done" title="已读" />}
+                          <svg className="icon out" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6h12v12" /></svg>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </section>
 
             <section className="home-section">
@@ -549,6 +611,45 @@ export default function App() {
                 <section key={s.title} id={`sec-${route}-${si}`} className="doc-section">
                   <h2>{s.title}</h2>
                   {s.text.map((p) => <p key={p}>{p}</p>)}
+                  {s.image && (
+                    <figure className={`doc-figure${s.image.src.includes("assets/gear/") ? " is-gear" : ""}`}>
+                      <img src={`${import.meta.env.BASE_URL}${s.image.src}`} alt={s.image.caption} loading="lazy" />
+                      <figcaption>{s.image.caption}</figcaption>
+                    </figure>
+                  )}
+                  {s.incident && (
+                    <div className="callout-incident">
+                      <span className="incident-tag">亲历踩坑 · 现场红线</span>
+                      <strong>{s.incident.title}</strong>
+                      <p>{s.incident.body}</p>
+                    </div>
+                  )}
+                  {s.steps && (
+                    <ol className="sop-steps">
+                      {s.steps.map((st) => (
+                        <li key={st.step}>
+                          <div>
+                            <span className="sop-step-title">{st.step}</span>
+                            <span className="sop-step-detail">{st.detail}</span>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                  {s.table && (
+                    <div className="doc-table-wrap">
+                      <table className="doc-table">
+                        <thead>
+                          <tr>{s.table.headers.map((h) => <th key={h}>{h}</th>)}</tr>
+                        </thead>
+                        <tbody>
+                          {s.table.rows.map((row, ri) => (
+                            <tr key={ri}>{row.map((cell, ci) => <td key={ci}>{cell}</td>)}</tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                   {s.items && <ul>{s.items.map((it) => <li key={it}>{it}</li>)}</ul>}
                   {s.tip && <div className="callout-tip">{s.tip}</div>}
                   {s.avoid && <div className="callout-avoid"><strong>注意：</strong>{s.avoid}</div>}
@@ -581,7 +682,7 @@ export default function App() {
         <span>BY PRESS · 视频制作培训手册</span>
         <div className="right">
           <button type="button" onClick={() => openPpt(0)}>PPT 模式</button>
-          <button type="button" onClick={() => goChapter(11)}>自测</button>
+          <button type="button" onClick={() => goChapter(chapters.length - 1)}>自测</button>
           <a href="https://kangjs.cc/" target="_blank" rel="noopener noreferrer">主站</a>
         </div>
       </footer>
@@ -617,7 +718,7 @@ export default function App() {
                 <input
                   ref={searchInputRef}
                   type="text"
-                  placeholder="检索章节、S5M2、航拍、校徽、AU、共创…"
+                  placeholder="检索章节、S5M2、航拍、达芬奇、PR、OBS、AU…"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={(e) => {

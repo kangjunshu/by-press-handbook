@@ -7,21 +7,25 @@ import {
   EditingVisualLab,
 } from "./VisualLabs";
 import { AerialFpvLab, PackagingStyleLab } from "./GearAndSpecLabs";
+import { DaVinciNodeLab, ObsLiveLab } from "./ProWorkflowLabs";
 
 const imgWide = `${import.meta.env.BASE_URL}assets/scenes/stage-wide.webp`;
 const imgDetail = `${import.meta.env.BASE_URL}assets/scenes/stage-detail.webp`;
 const imgAudience = `${import.meta.env.BASE_URL}assets/scenes/audience-reaction.webp`;
 const imgVertical = `${import.meta.env.BASE_URL}assets/scenes/campus-vertical.webp`;
+const imgObs = `${import.meta.env.BASE_URL}assets/scenes/obs-live-desk.webp`;
+const imgGrade = `${import.meta.env.BASE_URL}assets/scenes/color-grading-suite.webp`;
+const imgSports = `${import.meta.env.BASE_URL}assets/scenes/sports-track-action.webp`;
 const markUrl = `${import.meta.env.BASE_URL}assets/by-press-mark.png`;
 
 type Slide =
   | { kind: "cover"; chapter: number; num: string; title: string; subtitle: string }
   | { kind: "split"; chapter: number; eyebrow: string; title: string; bullets: string[]; img: string; tag: string }
   | { kind: "compare"; chapter: number; eyebrow: string; title: string; badTitle: string; badDesc: string; goodTitle: string; goodDesc: string }
-  | { kind: "demo"; chapter: number; eyebrow: string; title: string; demo: "flicker" | "log" | "axis" | "lighting" | "aerial" | "packaging" | "jcut" };
+  | { kind: "demo"; chapter: number; eyebrow: string; title: string; demo: "flicker" | "log" | "axis" | "lighting" | "aerial" | "packaging" | "jcut" | "davinci" | "obs" };
 
 export const pptSlides: Slide[] = [
-  { kind: "cover", chapter: 0, num: "BY PRESS", title: "记者团视频培训课", subtitle: "十二节实操课，按实际出活顺序讲清楚。" },
+  { kind: "cover", chapter: 0, num: "BY PRESS", title: "记者团视频培训课", subtitle: "十五节实操课，涵盖拍摄、航拍、包装、剪映、达芬奇、PR 与 OBS 直播。" },
   // 01
   { kind: "cover", chapter: 1, num: "01", title: "接任务与电源纪律", subtitle: "出发前问清五件事，确认电池和高速卡都备足。" },
   {
@@ -69,7 +73,7 @@ export const pptSlides: Slide[] = [
   {
     kind: "split", chapter: 7, eyebrow: "07 · 运动会与脚本", title: "终点 45° 警戒线外，60fps 抓冲线",
     bullets: ["运动会站在终点斜前方 45° 外，严禁横穿跑道", "田径冲线和跳高切 60fps 配 1/120s", "宣传片提前列分镜表并顺场踩点", "揭牌漏拍绝不喊领导重演"],
-    img: imgDetail, tag: "45° 安全线 · 先写脚本",
+    img: imgSports, tag: "45° 安全线 · 先写脚本",
   },
   // 08
   { kind: "cover", chapter: 8, num: "08", title: "收音与大疆麦接线", subtitle: "插对红色 MIC 孔，开启 -6 dB 安全音轨。" },
@@ -98,15 +102,33 @@ export const pptSlides: Slide[] = [
   { kind: "demo", chapter: 11, eyebrow: "11 · 互动演示", title: "J-Cut / L-Cut 与硬切对比", demo: "jcut" },
   {
     kind: "split", chapter: 11, eyebrow: "11 · 后期关键步骤", title: "AU 轻度降噪与显示器色彩对位",
-    bullets: ["剪映全选右键「视音频对齐 / 多机位序列」", "AU 捕捉底噪后降噪 40%–60%，别拉 100%", "高通 80Hz 去低频嗡声，硬限制 -1~-3 dB", "Mini LED / OLED 调色，传 iPhone 再对色"],
-    img: imgVertical, tag: "随时保存备份 · 整理轨道",
+    bullets: ["剪映全选右键「音频同步 / 多机位序列」", "AU 捕获底噪后降噪 40%–60%，别拉 100%", "动态压限 -18~-24dB，匹配响度 -14.0 LUFS", "Mini LED / OLED 调色，传 iPhone 再对色"],
+    img: imgGrade, tag: "随时保存备份 · 整理轨道",
   },
   // 12
-  { kind: "cover", chapter: 12, num: "12", title: "存储传输、终检与自测", subtitle: "禁用 V10 卡，用 USB4 线，先点安全推出再拔线。" },
+  { kind: "cover", chapter: 12, num: "12", title: "达芬奇剪辑与调色", subtitle: "先锁项目帧率，再用 CST 和 5 节点树做科学还原。" },
+  { kind: "demo", chapter: 12, eyebrow: "12 · 互动演示", title: "标准 5 节点调色树与实时示波器", demo: "davinci" },
+  // 13
+  { kind: "cover", chapter: 13, num: "13", title: "PR 代理与多机位", subtitle: "4K 卡顿就开 Proxy，多机位用音频同步按 1/2/3 切镜。" },
   {
-    kind: "compare", chapter: 12, eyebrow: "12 · 防丢卡铁律", title: "最后一步别毁了整场素材",
+    kind: "split", chapter: 13, eyebrow: "13 · Premiere Pro 工作流", title: "代理流畅剪辑，导出自动回原片",
+    bullets: ["全选 4K 右键 → 代理 → ProRes Proxy", "点亮节目监视器蓝色「切换代理」按钮", "创建多机位源序列 → 音频同步 → 1/2/3 实时切镜", "注意 PR 切断快捷键是 Ctrl/Cmd+K"],
+    img: imgDetail, tag: "Proxy · Adjustment Layer · Ctrl+K",
+  },
+  // 14
+  { kind: "cover", chapter: 14, num: "14", title: "OBS Studio 活动直播", subtitle: "Clean HDMI + 假电池，CBR 固定码率，关键帧 2 秒。" },
+  { kind: "demo", chapter: 14, eyebrow: "14 · 互动演示", title: "Clean HDMI、CBR 体检与 Sync Offset", demo: "obs" },
+  {
+    kind: "split", chapter: 14, eyebrow: "14 · 直播彩排与应急", title: "提前一天压测，同步本地留底",
+    bullets: ["1080p30 推荐 CBR 4000–6000 kbps，1080p60 6000–8000", "推流码率不超过实测上行带宽 60%", "拍手数帧数调 Sync Offset，压进 ±80ms", "插有线网 + 备 5G 热点 + 本地同步录制"],
+    img: imgObs, tag: "Clean HDMI · CBR · 关键帧 2s",
+  },
+  // 15
+  { kind: "cover", chapter: 15, num: "15", title: "存储传输、终检与自测", subtitle: "禁用 V10 卡，用 USB4/雷电 4 线，先点安全推出再拔线。" },
+  {
+    kind: "compare", chapter: 15, eyebrow: "15 · 防丢卡铁律", title: "最后一步别毁了整场素材",
     badTitle: "V10 慢卡 + 进度到 100% 硬拔线", badDesc: "慢卡易断录，直接硬拔容易损毁整张卡分区表。",
-    goodTitle: "V30/V60 + USB4 + 先点推出磁盘", goodDesc: "命名加拍摄者姓名缩写（如 KJS），完成 15 道自测收工。",
+    goodTitle: "V30/V60 + USB4 + 先点推出磁盘", goodDesc: "命名加拍摄者姓名缩写（如 KJS），完成 18 道自测收工。",
   },
 ];
 
@@ -293,6 +315,8 @@ export function PresentationMode({
                 {slide.demo === "aerial" && <AerialFpvLab embed />}
                 {slide.demo === "packaging" && <PackagingStyleLab embed />}
                 {slide.demo === "jcut" && <EditingVisualLab embed />}
+                {slide.demo === "davinci" && <DaVinciNodeLab embed />}
+                {slide.demo === "obs" && <ObsLiveLab embed />}
               </div>
             </div>
           )}

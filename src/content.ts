@@ -9,7 +9,10 @@ import { chapter as chapter8 } from "./content/chapters/08-audio-interview";
 import { chapter as chapter9 } from "./content/chapters/09-selection";
 import { chapter as chapter10 } from "./content/chapters/10-packaging";
 import { chapter as chapter11 } from "./content/chapters/11-editing";
-import { chapter as chapter12 } from "./content/chapters/12-delivery";
+import { chapter as chapter12 } from "./content/chapters/12-davinci";
+import { chapter as chapter13 } from "./content/chapters/13-premiere";
+import { chapter as chapter14 } from "./content/chapters/14-obs-live";
+import { chapter as chapter15 } from "./content/chapters/15-delivery";
 
 export type { Chapter, Section } from "./content/types";
 
@@ -26,6 +29,9 @@ export const chapters = [
   chapter10,
   chapter11,
   chapter12,
+  chapter13,
+  chapter14,
+  chapter15,
 ];
 
 // === 第 1 章：接单对话模拟 + 出活任务单 ===
@@ -780,10 +786,46 @@ export const quizQuestions: QuizItem[] = [
     chapter: 11,
   },
   {
+    q: "达芬奇调色时，把松下 S5M2 的 V-Log 灰片精准还原到 Rec.709，哪种做法更稳妥？",
+    options: [
+      "直接在第一个节点套来源不明的网红 LUT",
+      "用 CST（Color Space Transform）选 Panasonic V-Gamut / V-Log → Rec.709，Tone Mapping 选 DaVinci",
+      "拉满饱和度和对比度硬凑",
+      "不用还原直接导灰片",
+    ],
+    correct: 1,
+    why: "CST 是精确的色彩空间数学转换，能保留前面节点的动态范围弹性；标准 5 节点树为：降噪 → CST → 一级曝光 → 二级肤色/白平衡 → 风格 Look。",
+    chapter: 12,
+  },
+  {
+    q: "在 Premiere Pro（PR）里剪 4K 10bit H.265 素材卡顿，且想快速切多机位，应该怎么做？",
+    options: [
+      "把素材分辨率永久降到 720P 覆盖原片",
+      "创建 ProRes Proxy 代理并点亮蓝色「切换代理」按钮；多机位选「音频同步」后按 1/2/3 实时切镜",
+      "直接把原片删了重拍",
+      "PR 分割快捷键和剪映一样都是 Ctrl+B",
+    ],
+    correct: 1,
+    why: "代理模式只影响剪辑预览流畅度，导出时 PR 会自动读取 4K 原片；注意 PR 播放头切断是 Ctrl/Cmd+K。",
+    chapter: 13,
+  },
+  {
+    q: "用 OBS Studio 推流活动直播时，下列哪组设置最标准稳妥？",
+    options: [
+      "开相机信息显示、用 VBR 动态码率、关键帧自动、不测延迟",
+      "微单开 Clean HDMI 并接假电池、高级输出选 CBR 固定码率、关键帧 2 秒，总码率不超过上行带宽 60%",
+      "码率直接拉到 20000 kbps 越高越好",
+      "声音比画面快时不用管",
+    ],
+    correct: 1,
+    why: "Clean HDMI 防杂框入画，CBR+2s 关键帧防平台丢帧，拍手测延迟用 Sync Offset 把误差压进 ±80ms。",
+    chapter: 14,
+  },
+  {
     q: "关于内存卡、传输线和拔卡习惯，哪一项正确？",
     options: ["用 V10 卡拍 4K，拷完直接一把扯掉线", "禁用 V10 及以下卡（至少 V30/V60），用 USB4/雷电 4 线传输，先点安全推出再拔线", "随便拿根旧充电线拷 100GB", "命名不用加姓名缩写"],
     correct: 1,
     why: "慢速卡断录、硬拔线极易损毁整张卡数据；带缩写命名方便溯源沟通。",
-    chapter: 12,
+    chapter: 15,
   },
 ];
