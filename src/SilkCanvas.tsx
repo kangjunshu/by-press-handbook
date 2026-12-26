@@ -1,5 +1,31 @@
 import { useEffect, useRef } from "react";
 
+// One soft tint per visit. Keep the original blue as the mixing base.
+// Each row has four light stops followed by the matching four dark stops.
+const silkTones = (() => {
+  const blue = [0x96cfff, 0x438efe, 0x86baff, 0x80ebff, 0x265abc, 0x235deb, 0x3977ea, 0x29bce6];
+  const swatches = [
+    [0xa0d5ff, 0x509bfa, 0x8ac4ff, 0x86e4ff, 0x285dbc, 0x2668eb, 0x4181e9, 0x40b8ef],
+    [0x98d8fa, 0x369ff0, 0x81cdfb, 0x89ebf6, 0x2262b6, 0x1972df, 0x3287de, 0x27c3da],
+    [0xb4c9ff, 0x7287fa, 0xa2b1fc, 0x9ddaff, 0x394eb3, 0x485de4, 0x6375e7, 0x60b1ee],
+    [0xc2caff, 0x998dec, 0xb8b5f7, 0xb4d8ff, 0x4859b5, 0x6864da, 0x817ee1, 0x91aceb],
+    [0xa5cfff, 0x548af8, 0xadaffa, 0xc0cbff, 0x3255b9, 0x365ce4, 0x706be4, 0x87a6ee],
+  ];
+  let pick = Math.floor(Math.random() * swatches.length);
+  try {
+    const key = 'silkTone:' + location.pathname;
+    if (sessionStorage.getItem(key) === String(pick))
+      pick = (pick + 1 + Math.floor(Math.random() * (swatches.length - 1))) % swatches.length;
+    sessionStorage.setItem(key, String(pick));
+  } catch { /* Storage is optional. */ }
+  const weight = .55 + Math.random() * .32;
+  return blue.map((base, i) => '#' + [16, 8, 0].map(shift => {
+    const a = (base >> shift) & 255;
+    const b = (swatches[pick][i] >> shift) & 255;
+    return Math.round(a + (b - a) * weight).toString(16).padStart(2, '0');
+  }).join(''));
+})();
+
 type SilkCanvasProps = {
   dark: boolean;
   className?: string;
@@ -110,13 +136,14 @@ export function SilkCanvas({ dark, className }: SilkCanvasProps) {
         halo(gx, gy, gw, gh, color, rot);
       };
 
-      const cyan = night ? "#29bce68f" : "#80ebffa8";
+      const tone = night ? 4 : 0;
+      const cyan = silkTones[tone + 3] + (night ? "8f" : "a8");
       const ay = h * (0.18 + 0.04 * Math.cos(0.7 * t)) + py + 44;
       const ax = w * (0.74 + 0.1 * Math.sin(0.52 * t)) + px;
 
-      glow(w * 0.31, ay + u * 0.03, w * 0.94, u * (mobile ? 0.82 : 0.6), 0.48, night ? "#265abc88" : "#96cfff9e", 0.05);
-      glow(ax, ay, w * 0.88, u * (mobile ? 0.92 : 0.64), 0.82, night ? "#235debba" : "#438efec2", -0.08);
-      glow(ax - u * 0.16, ay + u * 0.07, w * 0.72, u * 0.37, 0.52, night ? "#3977ea99" : "#86baffb8", -0.13);
+      glow(w * 0.31, ay + u * 0.03, w * 0.94, u * (mobile ? 0.82 : 0.6), 0.48, silkTones[tone + 0] + (night ? "88" : "9e"), 0.05);
+      glow(ax, ay, w * 0.88, u * (mobile ? 0.92 : 0.64), 0.82, silkTones[tone + 1] + (night ? "ba" : "c2"), -0.08);
+      glow(ax - u * 0.16, ay + u * 0.07, w * 0.72, u * 0.37, 0.52, silkTones[tone + 2] + (night ? "99" : "b8"), -0.13);
       glow(w * (0.51 + 0.14 * Math.sin(t * 0.48)), ay, w * 0.48, u * 0.27, 0.64, cyan, -0.07);
 
       const step = mobile ? 14 : 16;
