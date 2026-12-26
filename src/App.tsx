@@ -228,7 +228,8 @@ export default function App() {
   const [saved, setSaved] = useState<Saved>(readSaved);
   const [route, setRoute] = useState<number>(getRoute);
   const [dark, setDark] = useState<boolean>(getInitialDark);
-  const [scrolled, setScrolled] = useState(false);
+  const [glass, setGlass] = useState(0);
+  const blurLayer = { opacity: route >= 0 ? 1 : glass, transition: "opacity .16s ease-out" };
   const [progress, setProgress] = useState(0);
   const [dialogMode, setDialogMode] = useState<"menu" | "search" | null>(null);
   const [query, setQuery] = useState("");
@@ -261,7 +262,8 @@ export default function App() {
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      setScrolled(y > 28);
+      const t = Math.min(1, Math.max(0, (y - 16) / 96));
+      setGlass(t * t * (3 - 2 * t));
       const max = document.documentElement.scrollHeight - window.innerHeight;
       setProgress(max > 0 ? Math.min(1, y / max) : 0);
     };
@@ -450,8 +452,11 @@ export default function App() {
         <div className="progress-line" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
       )}
 
-      <header className={`site-header${scrolled ? " is-scrolled" : ""}${route >= 0 ? " is-solid" : ""}`}>
-        <div className="nav-blur" aria-hidden="true"><i /><i /></div>
+      <header className={`site-header${route >= 0 ? " is-solid" : ""}`}>
+        <div className="nav-blur" aria-hidden="true" style={{ opacity: 1, visibility: "visible", background: "none", transition: "none" }}>
+          <i style={{ ...blurLayer, background: "linear-gradient(color-mix(in srgb, var(--paper) 21%, transparent), color-mix(in srgb, var(--paper) 3%, transparent) 80%, transparent)" }} />
+          <i style={blurLayer} />
+        </div>
         <nav className="site-nav" aria-label="主导航">
           <button type="button" className="brand-link" onClick={goHome}>
             <img className="brand-mark" src={markUrl} alt="" />
