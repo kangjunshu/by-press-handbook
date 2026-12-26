@@ -1,12 +1,13 @@
 import { chapter as chapter1 } from "./content/chapters/01-workflow";
 import { chapter as chapter2 } from "./content/chapters/02-camera";
 import { chapter as chapter3 } from "./content/chapters/03-framing";
-import { chapter as chapter4 } from "./content/chapters/04-shooting";
-import { chapter as chapter5 } from "./content/chapters/05-audio-interview";
-import { chapter as chapter6 } from "./content/chapters/06-selection";
-import { chapter as chapter7 } from "./content/chapters/07-editing";
-import { chapter as chapter8 } from "./content/chapters/08-delivery";
-import { chapter as chapter9 } from "./content/chapters/09-assessment";
+import { chapter as chapter4 } from "./content/chapters/04-lighting";
+import { chapter as chapter5 } from "./content/chapters/05-shooting";
+import { chapter as chapter6 } from "./content/chapters/06-audio-interview";
+import { chapter as chapter7 } from "./content/chapters/07-selection";
+import { chapter as chapter8 } from "./content/chapters/08-editing";
+import { chapter as chapter9 } from "./content/chapters/09-delivery";
+import { chapter as chapter10 } from "./content/chapters/10-assessment";
 
 export type { Chapter, Section } from "./content/types";
 
@@ -20,9 +21,65 @@ export const chapters = [
   chapter7,
   chapter8,
   chapter9,
+  chapter10,
 ];
 
-// === 第 1 章：出活任务单预设 ===
+// === 第 1 章：接单审题排雷模拟 + 出活任务单预设 ===
+export type BriefingItem = {
+  id: string;
+  question: string;
+  essential: boolean;
+  reply: string;
+  risk?: string;
+};
+
+export const briefingItems: BriefingItem[] = [
+  {
+    id: "time",
+    question: "请问几点开场、我们提前多久进场踩点、走哪个门？",
+    essential: true,
+    reply: "9 点整开始，8:20 展厅东门进场就能踩点拍空镜。",
+  },
+  {
+    id: "moments",
+    question: "现场有没有“只有一次”的关键节点？大概在几点？",
+    essential: true,
+    reply: "有！9:15 揭牌仪式和 9:22 签约，错过确实不能重来。",
+  },
+  {
+    id: "ratio",
+    question: "成片发哪个平台？要横屏 16:9 还是竖屏 9:16？",
+    essential: true,
+    reply: "公众号要横屏 90 秒，视频号还要一条 45 秒竖屏快剪。",
+  },
+  {
+    id: "names",
+    question: "出席领导和嘉宾的准确姓名职务，能提前发文字版名单吗？",
+    essential: true,
+    reply: "好，我晚上把校办核对过的 Word 名单发群里。",
+  },
+  {
+    id: "deadline",
+    question: "什么时候要初审样片？发稿前给哪位老师审？",
+    essential: true,
+    reply: "明天中午 12 点前发 V01，先给宣传部王老师过目。",
+  },
+  {
+    id: "lunch",
+    question: "明天中午活动结束学校食堂有什么菜？",
+    essential: false,
+    reply: "哈哈这个先不管啦，你们先把拍摄时间对好。",
+    risk: "这是闲聊干扰项，不解决现场拍废的风险。",
+  },
+  {
+    id: "fx",
+    question: "需要给每个镜头都加上炫酷旋转转场吗？",
+    essential: false,
+    reply: "不用炫技，稳当、清楚、节奏舒服最重要。",
+    risk: "这是后期细节干扰项，而且正式新闻片切忌乱加花哨转场。",
+  },
+];
+
 export type EventPreset = {
   id: string;
   label: string;
@@ -282,7 +339,7 @@ export function getCameraAdvice(
   };
 }
 
-// === 第 4 章：4 类校园活动分镜清单 ===
+// === 第 5 章：4 类校园活动分镜清单 ===
 export type ShotItem = {
   shot: string;
   content: string;
@@ -326,7 +383,7 @@ export const shotLists: Record<
       { shot: "全景", content: "舞台灯光亮起与整场观众席", cam: "A 机位", dur: "6–8 秒", note: "黑场切换时别开自动对焦拉风箱" },
       { shot: "全景", content: "群舞完整队形与舞台视觉", cam: "A 机位", dur: "整段关键拍", note: "远端架高避开前排举手机的手" },
       { shot: "中近景", content: "领舞 / 主唱情绪与动作高潮", cam: "B 机位", dur: "8–10 秒", note: "手动曝光守住人脸不过曝" },
-      { shot: "特写", content: "乐器拨弦、袖口翻飞、眼神与汗珠", cam: "B 机位", dur: "5 秒", note: "升格 60fps 放慢剪高潮特别出片" },
+      { shot: "特写", content: "乐器拨弦、袖口翻飞、眼神与汗珠", cam: "B 机位", dur: "5 秒", note: "切 60fps 放慢剪高潮更好看" },
       { shot: "反应", content: "台下挥荧光棒、欢呼、鼓掌笑脸", cam: "B 机位", dur: "各 6 秒", note: "转场和结尾情绪全靠观众画面" },
       { shot: "全景", content: "谢幕鞠躬与大合影", cam: "A 机位", dur: "8 秒+", note: "结束前别急着关机收三脚架" },
     ],
@@ -345,7 +402,7 @@ export const shotLists: Record<
   },
 };
 
-// === 第 5 章：收音核对 & 采访提问改造 ===
+// === 第 6 章：收音核对 & 选麦诊断 & 采访提问改造 ===
 export const audioChecks = [
   "耳机插紧了，亲耳听到了没有底噪和电流嗡嗡声",
   "领夹麦别在胸口正中衣领，线从衣服内侧藏好",
@@ -353,6 +410,56 @@ export const audioChecks = [
   "让受访者正常试讲一句话，峰值稳定在 -12 dB 附近",
   "已确认并录下受访者全名、学院/职务",
   "换场地前顺手安静录 10 秒房间空气底噪",
+];
+
+export type MicScenario = {
+  id: string;
+  label: string;
+  best: "lav" | "shotgun" | "builtin";
+  scores: Record<"lav" | "shotgun" | "builtin", { voice: number; noise: number; msg: string }>;
+};
+
+export const micScenarios: MicScenario[] = [
+  {
+    id: "wind",
+    label: "户外大风口采访",
+    best: "lav",
+    scores: {
+      lav: { voice: 88, noise: 18, msg: "无线领夹麦 + 防风毛套：人声近且干净，海风呼啸被压到最低。" },
+      shotgun: { voice: 62, noise: 52, msg: "枪式指向麦（配兔毛套）勉强能用，但离人超过 1.2 米风噪依然偏大。" },
+      builtin: { voice: 28, noise: 92, msg: "机身自带麦基本报废：回去一听全是呼呼的风声和闷罐人声。" },
+    },
+  },
+  {
+    id: "hall",
+    label: "回声大礼堂讲话",
+    best: "lav",
+    scores: {
+      lav: { voice: 92, noise: 14, msg: "领夹麦贴近讲台或领口（或直录调音台内录），几乎不带礼堂空洞混响。" },
+      shotgun: { voice: 50, noise: 66, msg: "礼堂空间大、墙面反射强，枪麦隔远容易录出一股“浴室回声感”。" },
+      builtin: { voice: 22, noise: 88, msg: "距离一远全是嗡嗡混响和观众咳嗽声，听不清主讲人在说什么。" },
+    },
+  },
+  {
+    id: "studio",
+    label: "一对一近距专访",
+    best: "lav",
+    scores: {
+      lav: { voice: 94, noise: 10, msg: "最稳选择，声音饱满干净，受访者轻微转头也不丢电平。" },
+      shotgun: { voice: 86, noise: 18, msg: "室内安静且挑杆贴近头顶 50cm 内，音质甚至更自然通透（注意避开空调）。" },
+      builtin: { voice: 36, noise: 70, msg: "只配做多机位对齐的参考音轨，千万别当主收音交付。" },
+    },
+  },
+  {
+    id: "run",
+    label: "展厅嘈杂抢采",
+    best: "shotgun",
+    scores: {
+      lav: { voice: 84, noise: 22, msg: "有时间别麦的话领夹麦很干净，但多人轮流快采时穿脱太耽误时间。" },
+      shotgun: { voice: 82, noise: 26, msg: "枪式指向麦机动性最强，贴近 0.8 米对着说话人指过去，压住旁边嘈杂声。" },
+      builtin: { voice: 25, noise: 90, msg: "四面八方人声混成一锅粥，后期降噪直接把受访者声音降成机器人。" },
+    },
+  },
 ];
 
 export type InterviewRewrite = {
@@ -389,13 +496,15 @@ export const interviewRewrites: InterviewRewrite[] = [
   },
 ];
 
-// === 第 6 章：8 个素材筛选实战案例 ===
+// === 第 7 章：8 个素材筛选实战案例 ===
 export type ReviewCase = {
   title: string;
   desc: string;
   grade: "A" | "B" | "C" | "X";
   verdict: string;
   rescue: string;
+  scene: "wide" | "detail" | "audience" | "vertical";
+  fx?: "normal" | "blur" | "dim" | "privacy";
 };
 
 export const reviewCases: ReviewCase[] = [
@@ -405,6 +514,8 @@ export const reviewCases: ReviewCase[] = [
     grade: "A",
     verdict: "标准 A 档必用镜头。信息完整、画面稳、身份确认清楚，直接进精选。",
     rescue: "留好动作前 2 秒和合影后 3 秒的余量，方便粗剪卡点。",
+    scene: "detail",
+    fx: "normal",
   },
   {
     title: "展厅入口空镜（轻微手持呼吸感）",
@@ -412,6 +523,8 @@ export const reviewCases: ReviewCase[] = [
     grade: "B",
     verdict: "B 档补位。信息真实无误，轻微晃动不影响看懂环境，适合做过渡。",
     rescue: "剪映里轻度开一下防抖即可，别开太猛把边缘拉果冻。",
+    scene: "wide",
+    fx: "normal",
   },
   {
     title: "领导致辞时正好低头眨眼、张嘴吸气",
@@ -419,6 +532,8 @@ export const reviewCases: ReviewCase[] = [
     grade: "C",
     verdict: "C 档弃用。同一现场明明有自然稳妥的画面，就别把尴尬瞬间放进成片。",
     rescue: "保留原件别删，成片切到同一时间段的自然表情或现场展品特写。",
+    scene: "wide",
+    fx: "dim",
   },
   {
     title: "彩排时拍的满场鼓掌镜头",
@@ -426,6 +541,8 @@ export const reviewCases: ReviewCase[] = [
     grade: "X",
     verdict: "X 档禁发。彩排不是正式发言，拼接上去等于编造现场反应。",
     rescue: "老老实实用当天正式环节的真实掌声；没有就用发言画面直接切下个场景。",
+    scene: "audience",
+    fx: "normal",
   },
   {
     title: "拍到工作人员电脑屏幕上的电话名单",
@@ -433,6 +550,8 @@ export const reviewCases: ReviewCase[] = [
     grade: "X",
     verdict: "X 档禁发。涉及学生隐私和个人信息，哪怕构图再好也不能直接放出去。",
     rescue: "先隔离并提醒负责人；若非用不可，必须裁剪或打严密马赛克，确认完全看不清后再审。",
+    scene: "vertical",
+    fx: "privacy",
   },
   {
     title: "自动对焦跑偏的颁奖特写",
@@ -440,6 +559,8 @@ export const reviewCases: ReviewCase[] = [
     grade: "C",
     verdict: "C 档弃用。严重失焦且观感难受，不要拿来当主镜头展示。",
     rescue: "换成同一场活动的大合影或清晰的中全景画面交代颁奖结果，如实告诉负责人少了一条特写。",
+    scene: "detail",
+    fx: "blur",
   },
   {
     title: "台下同学低头认真记笔记的 6 秒",
@@ -447,6 +568,8 @@ export const reviewCases: ReviewCase[] = [
     grade: "B",
     verdict: "B 档补位。前景微虚反而有现场感，垫在发言句子之间藏跳切特别好用。",
     rescue: "检查一下没挡住主人物的脸即可直接使用，控制在 2–3 秒。",
+    scene: "audience",
+    fx: "normal",
   },
   {
     title: "不确定嘉宾头衔，准备凭听写打字幕",
@@ -454,10 +577,12 @@ export const reviewCases: ReviewCase[] = [
     grade: "X",
     verdict: "X 档暂缓（待核实前禁发）。头衔打错字是校园宣传最尴尬的翻车之一。",
     rescue: "先问主办方要文字版确认名单；拿不到之前先留空标红，绝不能猜着发出去。",
+    scene: "wide",
+    fx: "dim",
   },
 ];
 
-// === 第 8 章：标准目录结构 & 导出预设 ===
+// === 第 9 章：标准目录结构 & 导出预设 ===
 export const folders = [
   { name: "01_原始素材", desc: "按 A机位 / B机位 / 航拍 / 录音 原目录拷入，只读不改名" },
   { name: "02_工程文件", desc: "剪映 / 达芬奇 / PR 工程与草稿备份" },
@@ -534,7 +659,7 @@ export const deliveryChecks = [
   "成片、工程、原素材和发布链接已收进标准目录",
 ];
 
-// === 第 9 章：10 道真实踩坑自测题 ===
+// === 第 10 章：12 道真实踩坑自测题（覆盖全部 10 章） ===
 export type QuizItem = {
   q: string;
   options: string[];
@@ -548,7 +673,7 @@ export const quizQuestions: QuizItem[] = [
     q: "刚进学术报告厅试拍，屏幕上一道道黑横条不停滚动，第一时间该调哪个？",
     options: ["把 ISO 调低", "把快门改成 1/50 或 1/100 秒", "把帧率从 30fps 改成 60fps", "打开自动白平衡"],
     correct: 1,
-    why: "国内电网是 50Hz，LED 屏和日光灯频闪时，把快门切到 1/50 或 1/100 秒（50 的整数倍）试录 5 秒就能消掉横条。",
+    why: "国内电网是 50Hz，LED 屏和日光灯频闪时，把快门切到 1/50 或 1/100 秒试录 5 秒就能消掉横条。",
     chapter: 2,
   },
   {
@@ -559,59 +684,73 @@ export const quizQuestions: QuizItem[] = [
     chapter: 2,
   },
   {
-    q: "拍两位老师面对面交谈，突然跑到对面去拍，剪出来最容易出什么问题？",
+    q: "想拍一个漂亮的横向摇镜（交代会场规模），正确的节奏是？",
+    options: ["按下录制立刻快速甩过去然后关机", "起幅静止 2 秒 → 匀速缓慢摇动 → 落幅静止 2 秒", "边走边拧变焦环拉近拉远", "越高帧率越稳"],
+    correct: 1,
+    why: "没留起幅和落幅的摇镜根本剪不进片子，前后各定住 2 秒最稳妥。",
+    chapter: 3,
+  },
+  {
+    q: "拍两位老师面对面交谈，突然跑到对面越轴去拍，剪出来最容易出什么问题？",
     options: ["画面会变暗", "越轴了，两个人看起来像各自盯着墙说话", "声音会变小", "画质会下降"],
     correct: 1,
     why: "待在轴线同一侧拍，切换时视线一左一右自然衔接；随便越轴会让观众瞬间晕掉方向。",
     chapter: 3,
   },
   {
-    q: "拍人物近景说话时，怎么构图最舒服耐看？",
-    options: ["头顶紧紧贴住画面上边缘", "眼睛放在上三分之一线附近，视线方向留宽一点", "把人物放在画面正下方，头顶留出半堵墙", "边走边拧变焦环拉近拉远"],
-    correct: 1,
-    why: "留出约一拳头顶空间、眼睛落上三分线，并在视线朝向一侧留出呼吸感，画面立刻专业。",
-    chapter: 3,
+    q: "室内采访没有带专业影视灯，哪种光线摆位拍出的人脸更自然？",
+    options: ["让受访者正背对明亮大窗户", "正头顶打开一排日光灯垂直照", "带到窗边 45° 斜侧，让柔和自然光洒在脸上", "把手机闪光灯对着鼻子直闪"],
+    correct: 2,
+    why: "背对窗户容易拍成黑剪影，正头顶灯会在眼窝下面留下阴影；窗边 45° 侧光过渡更柔和。",
+    chapter: 4,
   },
   {
     q: "正式揭牌仪式太忙，A 机位没拍到嘉宾拉红绸那一下，收尾时该怎么办？",
     options: ["请领导和嘉宾再拉一次重演一遍", "拿去年活动揭牌镜头顶替", "如实报告缺失，用当天真实的合影和展品成果镜头交代", "随便剪一段空展厅装作揭牌"],
     correct: 2,
     why: "正式活动绝不喊参与者重演，也不能拿往年画面冒充。坦诚沟通并用真实成果画面补交代，才守得住新闻底线。",
-    chapter: 4,
+    chapter: 5,
   },
   {
-    q: "户外用领夹麦采访同学，哪种收音习惯最靠谱？",
-    options: ["不戴耳机，看屏幕有跳条就行", "别胸口正中、套防风毛套，戴耳机把峰值控在 -12 dB 附近", "越靠近嘴越好，直接怼红 0 dB", "站风口开相机自带麦隔三米收音"],
+    q: "户外大风口采访同学，哪种收音方案最靠谱？",
+    options: ["不戴耳机，靠相机机身自带麦隔三米收音", "无线领夹麦别胸口正中、套防风毛套，戴耳机把峰值控在 -12 dB", "越靠近嘴越好，直接怼红 0 dB", "完全不录音，回去自己配音"],
     correct: 1,
-    why: "爆音碰红 0 dB 削平后神仙也救不回来，-12 dB 附近兼顾清晰度与安全余量，戴耳机监听才能及时抓到摩擦声和风噪。",
-    chapter: 5,
+    why: "爆音碰红 0 dB 后期很难修，机身麦在有风户外基本全是风声；停在 -12 dB 左右比较稳妥。",
+    chapter: 6,
   },
   {
     q: "剪辑时发现，彩排拍的掌声比正式场响亮整齐得多，能接到正式发言后面吗？",
     options: ["可以，只要观众看不出来", "不行，跨时间拼接等于伪造现场反应（X 档禁发）", "调点色调就行", "放进 B 档补位使用"],
     correct: 1,
     why: "画面好看不能大过事实准确。彩排掌声接正式发言属于制造虚假因果，一律标 X 禁发。",
-    chapter: 6,
+    chapter: 7,
+  },
+  {
+    q: "剪一条发抖音 / 视频号的 45 秒校园活动快剪，哪种开头更合适？",
+    options: ["先放 8 秒黑屏片头和校门远景", "把最有画面感的动作或一句实在的采访放在前 3 秒", "把主持人整段 3 分钟报幕完整保留", "每个镜头都加旋转淡出转场"],
+    correct: 1,
+    why: "在手机上滑视频的人没太多耐心，开头先把重点亮出来，再补背景和过程。",
+    chapter: 8,
   },
   {
     q: "有人说话的片段里，人声和背景音乐分别放在哪两个音量区间比较舒服？",
     options: ["人声 -6 ~ -12 dB，BGM -22 ~ -28 dB", "人声 0 dB，BGM -3 dB", "人声 -25 dB，BGM -10 dB", "两个都拉满一样大"],
     correct: 0,
     why: "人声保持清晰不爆音（-6 ~ -12 dB），BGM 在说话时压低到 -22 ~ -28 dB，手机外放也能听清每个字。",
-    chapter: 7,
+    chapter: 8,
   },
   {
     q: "收工赶着回宿舍，哪种交接和清卡操作是对的？",
     options: ["把原片发微信群里，然后直接格式化卡", "只把 MP4 拖出来，其他文件夹全删掉", "整卡原目录拷进电脑和网盘，核对文件数并抽查播放后再清卡", "改名叫 终版_最终2 存桌面"],
     correct: 2,
     why: "微信会严重压缩原片，漏拷附属目录容易丢失音频和元数据。双备份抽查完再格式化，是保命铁律。",
-    chapter: 8,
+    chapter: 9,
   },
   {
     q: "在剪映导完一条竖屏抖音版视频，导出进度到 100% 后最该补做哪一步？",
     options: ["直接发出去，有问题评论区再改", "关掉剪辑软件，用播放器/手机从头到尾完整看一遍听一遍", "把码率再翻五倍重导一次", "把文件改名成 最终不改版.mp4"],
     correct: 1,
-    why: "很多黑帧、字幕被按钮遮挡、人声太小、漏还原灰片的问题，只有在播放器里从第一秒看到最后一秒才抓得出来。",
-    chapter: 8,
+    why: "黑帧、字幕被按钮遮挡、人声太小、漏还原灰片的问题，只有在播放器里从第一秒看到最后一秒才抓得出来。",
+    chapter: 9,
   },
 ];

@@ -23,6 +23,12 @@ export type Saved = {
 };
 
 const imgVertical = `${import.meta.env.BASE_URL}assets/scenes/campus-vertical.webp`;
+const sceneImgs = {
+  wide: `${import.meta.env.BASE_URL}assets/scenes/stage-wide.webp`,
+  detail: `${import.meta.env.BASE_URL}assets/scenes/stage-detail.webp`,
+  audience: `${import.meta.env.BASE_URL}assets/scenes/audience-reaction.webp`,
+  vertical: imgVertical,
+};
 
 function CopyButton({ text, label = "复制" }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
@@ -414,8 +420,28 @@ export function ReviewDrill({
       </div>
 
       <div className="case-box">
-        <h4>{c.title}</h4>
-        <p>{c.desc}</p>
+        <div className="case-split">
+          <div className="case-thumb">
+            <img
+              src={sceneImgs[c.scene]}
+              alt={c.title}
+              style={{
+                filter:
+                  c.fx === "blur"
+                    ? "blur(5px)"
+                    : c.fx === "dim"
+                      ? "brightness(0.75) saturate(0.8)"
+                      : "none",
+              }}
+            />
+            {c.fx === "privacy" && <span className="thumb-badge">含隐私表格示意</span>}
+            {c.fx === "blur" && <span className="thumb-badge">严重失焦示意</span>}
+          </div>
+          <div>
+            <h4>{c.title}</h4>
+            <p>{c.desc}</p>
+          </div>
+        </div>
         <div className="grade-row">
           {grades.map((g) => (
             <button
@@ -842,10 +868,10 @@ export function PracticalQuiz({
       <div className="tool-head">
         <div>
           <span className="eyebrow">
-            实战自测 · 已答 {answered}/{quizQuestions.length}
+            自测 · 已答 {answered}/{quizQuestions.length}
             {saved.submitted ? ` · 答对 ${correct}/${quizQuestions.length}` : ""}
           </span>
-          <h3>10 道现场真会遇到的坑</h3>
+          <h3>12 道常见现场问题</h3>
         </div>
         <div className="btn-group">
           <button type="button" className="btn-ghost" onClick={() => window.print()}>
@@ -927,6 +953,19 @@ export function PracticalQuiz({
           </span>
         )}
       </div>
+
+      {saved.submitted && (
+        <div className={`verdict ${correct >= 10 ? "is-ok" : "is-warn"}`} style={{ marginTop: 14 }}>
+          <strong>
+            {correct >= 10
+              ? `答对 ${correct} / ${quizQuestions.length} 题，平时跟队出活基本没问题了。`
+              : `答对 ${correct} / ${quizQuestions.length} 题，把错题对应的章节再翻一眼。`}
+          </strong>
+          <p className="rescue-line">
+            可以点右上角“打印手卡”，存一页 A4 备忘塞包里，现场想不起来参数随时查。
+          </p>
+        </div>
+      )}
     </section>
   );
 }

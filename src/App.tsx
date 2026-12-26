@@ -4,9 +4,15 @@ import { SilkCanvas } from "./SilkCanvas";
 import {
   CameraVisualLab,
   FramingAndAxisLab,
+  LightingStudioLab,
   AudioInterviewLab,
   EditingVisualLab,
 } from "./VisualLabs";
+import {
+  BriefingChatSim,
+  StagePositionSandpit,
+  PreFlightBugHunt,
+} from "./ScenarioLabs";
 import {
   TaskBriefBuilder,
   CameraFieldGuide,
@@ -21,7 +27,7 @@ import {
 } from "./Interactions";
 import { PresentationMode } from "./PresentationMode";
 
-const storageKey = "by-press-handbook-v3";
+const storageKey = "by-press-handbook-v4";
 const markUrl = `${import.meta.env.BASE_URL}assets/by-press-mark.png`;
 
 const empty: Saved = {
@@ -72,8 +78,8 @@ const labLinks = [
   {
     chapter: 1,
     anchor: "lab-camera",
-    title: "参数与 Log 卷帘",
-    desc: "50Hz 频闪对比 · 可拖动灰片还原",
+    title: "曝光三角与 Log 卷帘",
+    desc: "试调光圈快门 ISO · 50Hz 频闪对比",
     icon: (
       <svg className="icon" viewBox="0 0 24 24">
         <path d="M3 8.5a2 2 0 0 1 2-2h2.2l1.3-2h7l1.3 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9Z" />
@@ -84,8 +90,8 @@ const labLinks = [
   {
     chapter: 2,
     anchor: "lab-framing",
-    title: "景别与 180° 轴线",
-    desc: "五种景别取景器 · 正反打模拟",
+    title: "景别运镜与轴线",
+    desc: "五景别取景器 · 起落幅与 180° 轴线",
     icon: (
       <svg className="icon" viewBox="0 0 24 24">
         <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -94,10 +100,35 @@ const labLinks = [
     ),
   },
   {
+    chapter: 3,
+    anchor: "lab-light",
+    title: "三点布光与窗光",
+    desc: "开关主辅轮廓光 · 避开顶灯和逆光",
+    icon: (
+      <svg className="icon" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5" />
+      </svg>
+    ),
+  },
+  {
     chapter: 4,
+    anchor: "lab-sandpit",
+    title: "现场机位沙盘",
+    desc: "揭牌 / 讲座 / 晚会双机位摆放练习",
+    icon: (
+      <svg className="icon" viewBox="0 0 24 24">
+        <path d="M4 6h16v12H4z" />
+        <circle cx="9" cy="13" r="1.5" />
+        <circle cx="15" cy="11" r="1.5" />
+      </svg>
+    ),
+  },
+  {
+    chapter: 5,
     anchor: "lab-audio",
-    title: "监听电平与采访",
-    desc: "-12dB 黄金区模拟 · 提问改造",
+    title: "监听电平与选麦",
+    desc: "-12 dB 电平参考 · 不同现场选麦",
     icon: (
       <svg className="icon" viewBox="0 0 24 24">
         <rect x="9" y="3" width="6" height="11" rx="3" />
@@ -106,10 +137,10 @@ const labLinks = [
     ),
   },
   {
-    chapter: 6,
+    chapter: 7,
     anchor: "lab-edit",
-    title: "J-Cut 时间轴演练",
-    desc: "声音先行对比 · 9:16 竖屏安全区",
+    title: "J-Cut 与结构排片",
+    desc: "声音先行演练 · 9:16 安全区对比",
     icon: (
       <svg className="icon" viewBox="0 0 24 24">
         <path d="M4 7h10M4 12h16M4 17h12" />
@@ -264,6 +295,7 @@ export default function App() {
     if (index === 0) {
       return (
         <>
+          <BriefingChatSim />
           <TaskBriefBuilder />
           <CheckList
             id="shoot"
@@ -293,9 +325,23 @@ export default function App() {
       );
     }
     if (index === 3) {
-      return <ShotListPlanner saved={saved} update={update} />;
+      return (
+        <div id="lab-light">
+          <LightingStudioLab />
+        </div>
+      );
     }
     if (index === 4) {
+      return (
+        <>
+          <div id="lab-sandpit">
+            <StagePositionSandpit />
+          </div>
+          <ShotListPlanner saved={saved} update={update} />
+        </>
+      );
+    }
+    if (index === 5) {
       return (
         <>
           <div id="lab-audio">
@@ -303,7 +349,7 @@ export default function App() {
           </div>
           <CheckList
             id="audio"
-            title="采访开录前 30 秒核对"
+            title="采访开录前核对"
             items={audioChecks}
             saved={saved}
             update={update}
@@ -311,10 +357,10 @@ export default function App() {
         </>
       );
     }
-    if (index === 5) {
+    if (index === 6) {
       return <ReviewDrill saved={saved} update={update} />;
     }
-    if (index === 6) {
+    if (index === 7) {
       return (
         <>
           <div id="lab-edit">
@@ -324,14 +370,15 @@ export default function App() {
         </>
       );
     }
-    if (index === 7) {
+    if (index === 8) {
       return (
         <>
+          <PreFlightBugHunt />
           <FolderNamingTool />
           <ExportPresetCard />
           <CheckList
             id="delivery"
-            title="发片前最后 60 秒通看清单"
+            title="发片前通看清单"
             items={deliveryChecks}
             saved={saved}
             update={update}
@@ -372,21 +419,13 @@ export default function App() {
           </button>
 
           <div className="nav-links">
-            <button
-              type="button"
-              className={route === -1 ? "is-active" : ""}
-              onClick={goHome}
-            >
+            <button type="button" className={route === -1 ? "is-active" : ""} onClick={goHome}>
               首页
             </button>
             <button type="button" onClick={() => setDialogMode("menu")}>
               目录
             </button>
-            <button
-              type="button"
-              className={route === 8 ? "is-active" : ""}
-              onClick={() => goChapter(8)}
-            >
+            <button type="button" className={route === 9 ? "is-active" : ""} onClick={() => goChapter(9)}>
               自测
             </button>
           </div>
@@ -458,7 +497,7 @@ export default function App() {
                 <em>BY PRESS</em> 培训手册
               </h1>
               <p className="hero-lead">
-                给新队员准备的九章实战课。不说空话，不堆术语——把参数、构图、收音和剪辑讲清楚，上场就能稳稳出活。
+                写给新队员的十节实操课，从接任务、开机拍、布光收音到剪辑交片，拿去现场就能照着用。
               </p>
               <div className="hero-actions">
                 <button
@@ -494,20 +533,13 @@ export default function App() {
               )}
               <div className="pages-card">
                 {chapters.map((c, i) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    className="chapter-row"
-                    onClick={() => goChapter(i)}
-                  >
+                  <button key={c.id} type="button" className="chapter-row" onClick={() => goChapter(i)}>
                     <span className="num">{String(c.id).padStart(2, "0")}</span>
                     <span className="body">
                       <span className="title">{c.shortTitle}</span>
                       <span className="sub">{c.duration}</span>
                     </span>
-                    {saved.read.includes(i) && (
-                      <span className="dot-done" title="已读" />
-                    )}
+                    {saved.read.includes(i) && <span className="dot-done" title="已读" />}
                     <svg className="icon out" viewBox="0 0 24 24">
                       <path d="M6 18L18 6M6 6h12v12" />
                     </svg>
@@ -518,7 +550,7 @@ export default function App() {
 
             <section className="home-section">
               <div className="section-head">
-                <h2>交互实验室</h2>
+                <h2>交互练习</h2>
                 <small>Labs</small>
               </div>
               <div className="labs-grid">
@@ -547,15 +579,11 @@ export default function App() {
                 <h2>课堂演示</h2>
                 <small>Presentation</small>
               </div>
-              <button
-                type="button"
-                className="ppt-banner"
-                onClick={() => openPpt(0)}
-              >
+              <button type="button" className="ppt-banner" onClick={() => openPpt(0)}>
                 <div>
                   <strong>全屏 PPT 教学模式</strong>
                   <p>
-                    适配教室投影与暗室放映，支持键盘翻页、章节总览（G）、深浅底色（T），并可直接操作频闪与时间轴演示。
+                    方便线下开会投屏。支持键盘翻页、总览网格（G）、深浅切换（T），可以在幻灯片里直接点开频闪、布光和时间轴演示。
                   </p>
                 </div>
                 <span className="ppt-pill">
@@ -580,18 +608,10 @@ export default function App() {
               返回目录
             </button>
             <div className="btn-group">
-              <button
-                type="button"
-                className="btn-ghost"
-                onClick={() => openPpt(chapter.id)}
-              >
+              <button type="button" className="btn-ghost" onClick={() => openPpt(chapter.id)}>
                 本节 PPT
               </button>
-              <button
-                type="button"
-                className="btn-ghost"
-                onClick={() => window.print()}
-              >
+              <button type="button" className="btn-ghost" onClick={() => window.print()}>
                 打印
               </button>
             </div>
@@ -616,11 +636,7 @@ export default function App() {
 
             <div className="chapter-sections">
               {chapter.sections.map((s, si) => (
-                <section
-                  key={s.title}
-                  id={`sec-${route}-${si}`}
-                  className="doc-section"
-                >
+                <section key={s.title} id={`sec-${route}-${si}`} className="doc-section">
                   <h2>{s.title}</h2>
                   {s.text.map((p) => (
                     <p key={p}>{p}</p>
@@ -635,7 +651,7 @@ export default function App() {
                   {s.tip && <div className="callout-tip">{s.tip}</div>}
                   {s.avoid && (
                     <div className="callout-avoid">
-                      <strong>避坑：</strong>
+                      <strong>注意：</strong>
                       {s.avoid}
                     </div>
                   )}
@@ -652,9 +668,7 @@ export default function App() {
               className="pager-btn"
               onClick={() => (route > 0 ? goChapter(route - 1) : goHome())}
             >
-              {route > 0
-                ? `← ${chapters[route - 1].shortTitle}`
-                : "← 回到首页"}
+              {route > 0 ? `← ${chapters[route - 1].shortTitle}` : "← 回到首页"}
             </button>
 
             <button
@@ -662,15 +676,11 @@ export default function App() {
               className={`pager-btn${saved.read.includes(route) ? " is-done" : ""}`}
               onClick={() => toggleRead(route)}
             >
-              {saved.read.includes(route) ? "已标记读完 ✓" : "标记这一章已读"}
+              {saved.read.includes(route) ? "已读 ✓" : "标记这一章已读"}
             </button>
 
             {route < chapters.length - 1 ? (
-              <button
-                type="button"
-                className="pager-btn"
-                onClick={() => goChapter(route + 1)}
-              >
+              <button type="button" className="pager-btn" onClick={() => goChapter(route + 1)}>
                 {chapters[route + 1].shortTitle} →
               </button>
             ) : (
@@ -685,15 +695,9 @@ export default function App() {
       <footer className="site-footer">
         <span>BY PRESS · 北海艺术设计学院记者团</span>
         <div className="right">
-          <button type="button" onClick={() => openPpt(0)}>
-            PPT 模式
-          </button>
-          <button type="button" onClick={() => goChapter(8)}>
-            实战自测
-          </button>
-          <a href="https://kangjs.cc/" target="_blank" rel="noopener noreferrer">
-            主站
-          </a>
+          <button type="button" onClick={() => openPpt(0)}>PPT 模式</button>
+          <button type="button" onClick={() => goChapter(9)}>自测</button>
+          <a href="https://kangjs.cc/" target="_blank" rel="noopener noreferrer">主站</a>
         </div>
       </footer>
 
@@ -701,12 +705,7 @@ export default function App() {
         <div className="veil-dialog" role="dialog" aria-modal="true" aria-label={dialogMode === "menu" ? "课程导航" : "检索"}>
           <div className="veil-panel">
             <div className="veil-top">
-              <button
-                type="button"
-                className="icon-btn"
-                onClick={() => setDialogMode(null)}
-                aria-label="关闭"
-              >
+              <button type="button" className="icon-btn" onClick={() => setDialogMode(null)} aria-label="关闭">
                 <svg className="icon" viewBox="0 0 24 24">
                   <path d="M5 5l14 14M5 19L19 5" />
                 </svg>
@@ -716,13 +715,8 @@ export default function App() {
             {dialogMode === "menu" ? (
               <div className="veil-links">
                 <button type="button" onClick={goHome}>
-                  <span className="left">
-                    <span className="idx">00</span>
-                    首页
-                  </span>
-                  <svg className="icon" viewBox="0 0 24 24">
-                    <path d="M5 12h14m-6-6 6 6-6 6" />
-                  </svg>
+                  <span className="left"><span className="idx">00</span>首页</span>
+                  <svg className="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
                 </button>
                 {chapters.map((c, i) => (
                   <button key={c.id} type="button" onClick={() => goChapter(i)}>
@@ -730,19 +724,12 @@ export default function App() {
                       <span className="idx">{String(c.id).padStart(2, "0")}</span>
                       {c.shortTitle}
                     </span>
-                    <svg className="icon" viewBox="0 0 24 24">
-                      <path d="M5 12h14m-6-6 6 6-6 6" />
-                    </svg>
+                    <svg className="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
                   </button>
                 ))}
                 <button type="button" onClick={() => openPpt(0)}>
-                  <span className="left">
-                    <span className="idx">PPT</span>
-                    全屏教学演示
-                  </span>
-                  <svg className="icon" viewBox="0 0 24 24">
-                    <path d="M5 12h14m-6-6 6 6-6 6" />
-                  </svg>
+                  <span className="left"><span className="idx">PPT</span>全屏教学演示</span>
+                  <svg className="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
                 </button>
               </div>
             ) : (
@@ -750,7 +737,7 @@ export default function App() {
                 <input
                   ref={searchInputRef}
                   type="text"
-                  placeholder="检索章节、参数、收音、剪映…"
+                  placeholder="检索章节、参数、布光、收音、剪映…"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={(e) => {
