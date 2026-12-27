@@ -250,7 +250,7 @@ export function PremiereFlowLab() {
                 {playing ? "暂停" : "播放"}
               </button>
             </div>
-            <span style={{ fontFamily: "PuHui, monospace", fontSize: 12.5, color: proxyOn ? "#4ade80" : "#fb923c" }}>
+            <span style={{ fontFamily: "monospace", fontSize: 12.5, color: proxyOn ? "#4ade80" : "#fb923c" }}>
               {proxyOn ? "ProRes Proxy · 30.0 fps 流畅（0 丢帧）" : "4K 10bit HEVC · ~11 fps 掉帧卡顿"}
             </span>
           </div>

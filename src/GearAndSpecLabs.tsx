@@ -536,7 +536,7 @@ export function PackagingStyleLab({ embed = false }: { embed?: boolean }) {
     textMode === "good"
       ? {
           color: "#ffffff",
-          fontFamily: `PuHui, "PingFang SC", "Microsoft YaHei", sans-serif`,
+          fontFamily: `"PingFang SC", "Microsoft YaHei", sans-serif`,
           fontWeight: 500,
           textShadow: "0 2px 6px rgba(0, 0, 0, 0.45)",
           background: "transparent",

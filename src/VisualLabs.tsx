@@ -630,7 +630,7 @@ export function FramingAndAxisLab({
             <div className="axis-stage" aria-label="180度轴线俯视舞台">
               <svg viewBox="0 0 480 280">
                 <line x1="40" y1="126" x2="440" y2="126" stroke="#2196f3" strokeWidth="1.5" strokeDasharray="6 6" opacity="0.65" />
-                <text x="240" y="92" textAnchor="middle" fill="#2196f3" fontSize="11.5" fontFamily="PuHui, sans-serif">180° 轴线（同一侧拍摄不跳轴）</text>
+                <text x="240" y="92" textAnchor="middle" fill="#2196f3" fontSize="11.5" fontFamily="DM, sans-serif">180° 轴线（同一侧拍摄不跳轴）</text>
                 <rect x="40" y="126" width="400" height="106" fill="rgba(33,150,243,0.06)" rx="8" />
                 <text x="240" y="252" textAnchor="middle" fill="#636c78" fontSize="11">安全拍摄区（机位 A / B）</text>
                 <text x="120" y="42" textAnchor="middle" fill="#c02626" fontSize="11">越轴危险区（机位 C）</text>
