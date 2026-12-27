@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { chapters, shootChecks, audioChecks, deliveryChecks } from "./content";
 import { SilkCanvas } from "./SilkCanvas";
 import {
@@ -39,6 +39,7 @@ import { PresentationMode } from "./PresentationMode";
 
 const storageKey = "by-press-handbook-v6";
 const markUrl = `${import.meta.env.BASE_URL}assets/by-press-mark.png`;
+const HOME_RETURN_URL = "https://kangjs.cc/?from=studio#portfolio";
 
 const curriculumStages = [
   { label: "一、准备、器材与安全", indices: [0, 1, 2] },
@@ -237,6 +238,147 @@ export default function App() {
   const [pptChapter, setPptChapter] = useState(0);
   const [showAllLabs, setShowAllLabs] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const veilRef = useRef<HTMLDivElement>(null);
+  const backHomeRef = useRef<HTMLAnchorElement>(null);
+  const homeCueRef = useRef<HTMLButtonElement>(null);
+  const leavingHomeRef = useRef(false);
+
+  const resetVeil = useCallback(() => {
+    veilRef.current?.classList.remove("is-active", "incoming", "outgoing");
+    document.querySelector("main")?.classList.remove("is-veil-out");
+  }, []);
+
+  const setPullUI = useCallback((ratio: number) => {
+    const r = Math.min(1, Math.max(0, ratio));
+    const backHome = backHomeRef.current;
+    if (backHome) {
+      backHome.style.setProperty("--pull", r.toFixed(3));
+      backHome.style.setProperty("--hint", r > 0.02 ? "1" : "0");
+    }
+    const homeCue = homeCueRef.current;
+    if (homeCue && !leavingHomeRef.current) {
+      homeCue.style.transform = r > 0.01 ? `translateY(${(-r * 8).toFixed(1)}px)` : "";
+      homeCue.style.opacity = r > 0.01 ? String(Math.min(1, 0.78 + r * 0.22)) : "";
+    }
+    const mainEl = document.querySelector("main");
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    if (mainEl && !reduced && !leavingHomeRef.current) {
+      mainEl.style.transform = r > 0.01 ? `translateY(${(-r * 14).toFixed(1)}px)` : "";
+    }
+  }, []);
+
+  const leaveToHome = useCallback(() => {
+    if (leavingHomeRef.current) return;
+    leavingHomeRef.current = true;
+    const veil = veilRef.current;
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    if (!veil || reduced || !veil.getAnimations) {
+      resetVeil();
+      location.assign(HOME_RETURN_URL);
+      return;
+    }
+    veil.classList.remove("incoming", "outgoing");
+    veil.classList.add("is-active", "outgoing");
+    document.querySelector("main")?.classList.add("is-veil-out");
+    const animation = veil.getAnimations().find((a) => (a as CSSAnimation).animationName === "veil-cover");
+    const done = () => location.assign(HOME_RETURN_URL);
+    if (animation) animation.finished.then(done, done);
+    else done();
+  }, [resetVeil]);
+
+  useEffect(() => {
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) {
+        leavingHomeRef.current = false;
+        resetVeil();
+        setPullUI(0);
+      }
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, [resetVeil, setPullUI]);
+
+  useEffect(() => {
+    const atBottom = () => {
+      if (pptOpen || dialogMode !== null) return false;
+      const doc = document.documentElement;
+      const vh = window.visualViewport ? window.visualViewport.height : Math.max(window.innerHeight, doc.clientHeight);
+      return doc.scrollHeight - (window.scrollY + vh) <= 28;
+    };
+    let pullSum = 0;
+    let pullAt = 0;
+    let settledAt = 0;
+    let pullResetT = 0;
+    let touchStartX: number | null = null;
+    let touchStartY: number | null = null;
+    let touchAtBottom = false;
+
+    const onWheel = (e: WheelEvent) => {
+      if (leavingHomeRef.current || pptOpen || dialogMode !== null || e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const now = performance.now();
+      if (!atBottom()) { pullSum = 0; settledAt = now; setPullUI(0); return; }
+      if (e.deltaY <= 0) { pullSum = 0; setPullUI(0); return; }
+      if (now - settledAt < 180) return;
+      const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
+      if (now - pullAt > 260) pullSum = 0;
+      pullAt = now;
+      pullSum += delta;
+      setPullUI(pullSum / 140);
+      window.clearTimeout(pullResetT);
+      pullResetT = window.setTimeout(() => { pullSum = 0; setPullUI(0); }, 420);
+      if (pullSum >= 140) leaveToHome();
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (leavingHomeRef.current || e.touches.length !== 1 || !atBottom()) {
+        touchStartX = null;
+        touchStartY = null;
+        touchAtBottom = false;
+        return;
+      }
+      touchAtBottom = true;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (!touchAtBottom || touchStartX === null || touchStartY === null || e.touches.length !== 1 || leavingHomeRef.current) return;
+      const dx = touchStartX - e.touches[0].clientX;
+      const dy = touchStartY - e.touches[0].clientY;
+      if (Math.abs(dx) > Math.abs(dy)) return;
+      if (dy <= 0) { setPullUI(0); return; }
+      if (dy > 6 && e.cancelable) e.preventDefault();
+      const pullThreshold = Math.min(96, Math.max(64, window.innerHeight * 0.10));
+      setPullUI(dy / pullThreshold);
+      if (dy >= pullThreshold) {
+        touchAtBottom = false;
+        touchStartX = null;
+        touchStartY = null;
+        leaveToHome();
+      }
+    };
+
+    const onTouchEnd = () => {
+      if (!leavingHomeRef.current && touchAtBottom) setPullUI(0);
+      touchStartX = null;
+      touchStartY = null;
+      touchAtBottom = false;
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    return () => {
+      window.clearTimeout(pullResetT);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
+    };
+  }, [pptOpen, dialogMode, setPullUI, leaveToHome]);
 
   function update(patch: Partial<Saved>) {
     setSaved((prev) => ({ ...prev, ...patch }));
@@ -693,14 +835,32 @@ export default function App() {
         </main>
       )}
 
+      <div id="page-veil" ref={veilRef} aria-hidden="true" />
       <footer className="site-footer">
         <span>BY PRESS · 视频制作培训手册</span>
         <div className="right">
           <button type="button" onClick={() => openPpt(0)}>PPT 模式</button>
           <button type="button" onClick={() => goChapter(chapters.length - 1)}>自测</button>
-          <a href="https://kangjs.cc/" target="_blank" rel="noopener noreferrer">主站</a>
+          <a
+            id="back-home"
+            ref={backHomeRef}
+            href="https://kangjs.cc/#portfolio"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              e.preventDefault();
+              leaveToHome();
+            }}
+          >
+            主站
+          </a>
         </div>
       </footer>
+      <button type="button" className="home-cue" id="home-cue" ref={homeCueRef} onClick={leaveToHome} aria-label="继续上滑回到首页">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m3.5 10 4.5-4.5L12.5 10" />
+        </svg>
+        <span>继续上滑回到首页</span>
+      </button>
 
       {dialogMode && (
         <div className="veil-dialog" role="dialog" aria-modal="true" aria-label={dialogMode === "menu" ? "课程导航" : "检索"}>
